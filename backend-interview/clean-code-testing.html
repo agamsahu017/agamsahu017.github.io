@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en" data-en-only>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clean Code, SOLID and Unit vs Functional Tests | Kodivo</title>
+  <meta name="description" content="Good engineering practices, SOLID principles in simple words, and unit tests vs functional tests with NestJS examples. For backend interviews and daily work." />
+  <link rel="canonical" href="https://agamsahu017.github.io/backend-interview/clean-code-testing.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Kodivo" />
+  <meta property="og:url" content="https://agamsahu017.github.io/backend-interview/clean-code-testing.html" />
+  <meta property="og:title" content="Clean Code, SOLID and Unit vs Functional Tests | Kodivo" />
+  <meta property="og:description" content="Good engineering practices, SOLID principles in simple words, and unit tests vs functional tests with NestJS examples." />
+  <meta property="og:image" content="https://agamsahu017.github.io/assets/og-image.jpg?v=4" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="../dsa/dsa.css" />
+  <style>
+    .lesson .note-ex { margin: 12px 0; padding: 10px 14px; border-radius: 10px; background: var(--bg-alt); border-left: 4px solid #10b981; }
+    .lesson .note-ex p { margin: 4px 0; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://agamsahu017.github.io/" },
+        { "@type": "ListItem", "position": 2, "name": "Backend Interview Questions (3–10 Years)", "item": "https://agamsahu017.github.io/backend-interview/" },
+        { "@type": "ListItem", "position": 3, "name": "Clean code, SOLID and testing", "item": "https://agamsahu017.github.io/backend-interview/clean-code-testing.html" }
+      ]
+    },
+    {
+      "@type": "Article",
+      "headline": "Clean Code, SOLID and Unit vs Functional Tests",
+      "description": "Good engineering practices, SOLID principles in simple words, and unit tests vs functional tests with NestJS examples.",
+      "datePublished": "2026-11-22",
+      "dateModified": "2026-11-22",
+      "inLanguage": "en",
+      "author": { "@type": "Organization", "name": "Kodivo team", "url": "https://agamsahu017.github.io/" },
+      "publisher": { "@type": "Organization", "name": "Kodivo", "url": "https://agamsahu017.github.io/" },
+      "isPartOf": { "@type": "Course", "name": "Backend Interview Questions (3–10 Years)", "url": "https://agamsahu017.github.io/backend-interview/" }
+    }
+  ]
+}
+  </script>
+</head>
+<body>
+  <header class="nav" id="top">
+    <div class="container nav-inner">
+      <a href="../" class="logo"><span class="logo-badge">K</span> Kodivo</a>
+      <nav class="nav-links" id="navLinks">
+        <a href="./">Backend Interview</a>
+        <a href="../academy.html">Academy</a>
+        <a href="../#contact">Contact</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+        <a class="btn btn-wa btn-sm hide-mobile" href="https://wa.me/919235266579?text=Hi%20Kodivo%2C%20I'm%20learning%20backend%20on%20your%20website%20(Clean%20code%2C%20SOLID%20and%20testing)." target="_blank" rel="noopener">WhatsApp</a>
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="dsa-wrap lesson">
+      <div class="lesson-head">
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="../">Home</a> › <a href="./">Backend Interview</a> › <span>Clean code, SOLID and testing</span></nav>
+        <span class="pill">Bonus module</span>
+        <h1>Clean code, SOLID and testing</h1>
+        <div class="lesson-meta"><span>⏱️ 20 min read + practice</span><span>🧑‍💻 0–10 years experience</span><span>🎯 Interview and daily work</span></div>
+        <div class="one-line"><p><b>In one line:</b> Write small, clear code, keep each part to one job, and prove it works with many fast unit tests and a few functional tests.</p></div>
+        <div class="idea"><p><b>In this module you will learn:</b></p><ul>
+          <li>Good engineering habits: naming, commits, reviews, errors, security, docs</li>
+          <li>SOLID principles in simple words, with examples</li>
+          <li>Unit tests vs functional tests, and the test pyramid</li>
+          <li>How to answer the common interview questions on these</li>
+        </ul></div>
+        <nav class="toc" aria-label="On this page"><a href="#practices">Good practices</a><a href="#solid">SOLID and design</a><a href="#testing">Unit vs functional tests</a><a href="#practice">Interview questions</a><a href="#quiz-sec">Quiz</a></nav>
+      </div>
+
+      <section id="practices">
+        <h2>Part 1: Good engineering practices</h2>
+
+        <h3>Write small, clear code</h3>
+        <ul>
+          <li>Use names that say what the thing does. <code>getActiveUsers()</code> is better than <code>getData()</code>.</li>
+          <li>Keep functions short. One function should do one job.</li>
+          <li>Avoid repeating the same logic. If you copy code three times, make a function. This is called <b>DRY</b>: Don't Repeat Yourself.</li>
+          <li>Choose the simplest solution that works. This is <b>KISS</b>: Keep It Simple, Stupid.</li>
+          <li>Don't build features you do not need yet. This is <b>YAGNI</b>: You Aren't Gonna Need It.</li>
+        </ul>
+
+        <h3>Use version control well</h3>
+        <ul>
+          <li>Make small commits with clear messages, like "Fix leave approval for HR users".</li>
+          <li>Work on a branch. Open a pull request. Ask for a code review before merging.</li>
+          <li>Never commit secrets (passwords, API keys) to git. Keep them in .env files and in a secret manager.</li>
+        </ul>
+
+        <h3>Review code</h3>
+        <ul>
+          <li>Check correctness first, then readability, then performance.</li>
+          <li>Ask questions instead of only giving orders: "What happens if the list is empty?"</li>
+          <li>Review your own pull request before you ask others.</li>
+        </ul>
+
+        <h3>Test automatically</h3>
+        <ul>
+          <li>Run tests on every push with CI (for example GitHub Actions).</li>
+          <li>A failing test blocks the merge. Do not skip tests to make the build green.</li>
+        </ul>
+
+        <h3>Handle errors and logs</h3>
+        <ul>
+          <li>Catch errors at the right level. Show a clear message to the user, and log the details for developers.</li>
+          <li>Never log passwords, tokens or personal data.</li>
+          <li>Use log levels (info, warn, error), so you can filter problems quickly.</li>
+        </ul>
+
+        <h3>Security basics</h3>
+        <ul>
+          <li>Validate all input on the server, even if the frontend already validated it.</li>
+          <li>Check permissions on every API call (role-based access control).</li>
+          <li>Use parameterised queries to stop SQL injection.</li>
+        </ul>
+
+        <h3>Document the important parts</h3>
+        <ul>
+          <li>Write a short README: how to run the project, how to test it, and where the config is.</li>
+          <li>Document decisions that are not obvious ("why we chose this database"), not every line of code.</li>
+        </ul>
+      </section>
+
+      <section id="solid">
+        <h2>Part 2: Software design principles</h2>
+        <p>The most famous set is <b>SOLID</b>. Here is each letter in simple words.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Letter</th><th>Name</th><th>Simple meaning</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td><b>S</b></td><td>Single Responsibility</td><td>A class or module should have one reason to change.</td><td>Keep the PDF generation separate from the leave approval logic.</td></tr>
+            <tr><td><b>O</b></td><td>Open/Closed</td><td>Add new behaviour by adding code, not by editing old working code.</td><td>Add a new payment method as a new class, not by changing a big if/else.</td></tr>
+            <tr><td><b>L</b></td><td>Liskov Substitution</td><td>A child class must work anywhere its parent class works.</td><td>A "SavingsAccount" should behave like an "Account" everywhere the code uses Account.</td></tr>
+            <tr><td><b>I</b></td><td>Interface Segregation</td><td>Do not force a class to implement methods it does not use.</td><td>Split one big "Worker" interface into "Printable" and "Payable".</td></tr>
+            <tr><td><b>D</b></td><td>Dependency Inversion</td><td>Depend on abstractions (interfaces), not on details.</td><td>The service asks for a "MailSender", so you can swap SMTP for SES without changing the service.</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>Other important principles</h3>
+        <ul>
+          <li><b>Separation of concerns:</b> keep the HTTP layer, business logic and database code in separate places. In NestJS this is controller, service and repository.</li>
+          <li><b>Loose coupling, high cohesion:</b> modules should know little about each other, and the code inside one module should belong together.</li>
+          <li><b>Dependency injection:</b> pass dependencies in, instead of creating them inside the class. This makes testing easy.</li>
+          <li><b>Fail fast:</b> check bad input early and return a clear error.</li>
+        </ul>
+        <div class="note-ex"><p>🎤 <b>Interview line:</b> "I keep business rules in services, use interfaces for external systems like payment or email, and inject them. That makes the code easy to change and easy to test."</p></div>
+      </section>
+
+      <section id="testing">
+        <h2>Part 3: Unit tests and functional tests</h2>
+        <h3>The difference in one line</h3>
+        <p><b>Unit test:</b> tests one small piece (a function or a class) alone. Other parts are replaced with fake versions.</p>
+        <p><b>Functional test</b> (also called end-to-end or API test): tests a whole feature from the outside, like a real user or client would use it. A real database and real HTTP calls are used.</p>
+
+        <div class="table-wrap"><table>
+          <thead><tr><th></th><th>Unit test</th><th>Functional / E2E test</th></tr></thead>
+          <tbody>
+            <tr><td>What it checks</td><td>One function or class</td><td>A full flow, for example "apply leave, then HR approves"</td></tr>
+            <tr><td>Speed</td><td>Very fast (milliseconds)</td><td>Slower (seconds)</td></tr>
+            <tr><td>Dependencies</td><td>Fake (mocks, stubs)</td><td>Real (test database, real HTTP)</td></tr>
+            <tr><td>How many</td><td>Many (most of your tests)</td><td>Fewer (only the important flows)</td></tr>
+            <tr><td>When it breaks</td><td>Tells you exactly which function is wrong</td><td>Tells you a user flow is broken, but not which line</td></tr>
+            <tr><td>Tools (Node.js)</td><td>Jest, Vitest</td><td>Jest with Supertest, Playwright, Cypress</td></tr>
+          </tbody>
+        </table></div>
+
+        <h3>Test pyramid</h3>
+        <p>Write many unit tests at the bottom, fewer integration tests in the middle, and only a few functional or E2E tests at the top. Unit tests are cheap and fast. E2E tests are slow and can be flaky, so keep them for the main user flows.</p>
+
+        <h3>Example: unit test for a NestJS service</h3>
+        <div class="note-ex">
+          <p>Business rule: "Only a Pending leave can be approved."</p>
+          <p>Unit test: give the service a <b>fake repository</b> that returns a leave with status Pending. Call <code>approve()</code>. Check that the status is now Approved. Then give a leave with status Rejected and check that <code>approve()</code> throws an error.</p>
+        </div>
+
+        <h3>Example: functional test for an API</h3>
+        <div class="note-ex">
+          <p>Flow: "Employee applies for leave, then HR approves it."</p>
+          <p>Functional test: call <code>POST /leaves</code> with a real test database. Then call <code>POST /leaves/:id/approve</code> as an HR user. Check the response code and check the row in the database.</p>
+        </div>
+
+        <h3>Good testing habits</h3>
+        <ul>
+          <li>Test behaviour, not implementation. Ask "what should happen?", not "which line runs?".</li>
+          <li>Test the edge cases: empty input, wrong role, duplicate request, and the error path.</li>
+          <li>Keep each test independent. One test should not depend on another test's data.</li>
+          <li>Give tests clear names, for example <code>"throws when leave is already approved"</code>.</li>
+          <li>Aim for good coverage of important code, not 100% coverage of every line.</li>
+        </ul>
+      </section>
+
+      <section id="practice">
+        <h2>Interview questions to practise</h2>
+        <p>Answer each one out loud in 1–2 minutes, then open the short answer.</p>
+        <div class="exercise"><p class="q-text">1. What is the difference between a unit test and a functional test?</p><details><summary>Show a short answer</summary><div class="answer"><p>A unit test checks one function or class alone, with fake dependencies, and runs in milliseconds. A functional test checks a whole flow from the outside, with a real database and HTTP, and is slower. Keep many unit tests and a few functional tests for the main flows.</p></div></details></div>
+        <div class="exercise"><p class="q-text">2. What are mocks and stubs? When do you use them?</p><details><summary>Show a short answer</summary><div class="answer"><p>Both are fake versions of a dependency. A stub returns fixed data ("this repository returns a Pending leave"). A mock also checks how it was called ("the mail sender was called once"). Use them in unit tests for anything outside the unit: database, email, payment, other services.</p></div></details></div>
+        <div class="exercise"><p class="q-text">3. Explain one SOLID principle with an example from your own project.</p><details><summary>Show a short answer</summary><div class="answer"><p>Pick one you really used. For example, Dependency Inversion: "Our report service depends on a <code>FileStorage</code> interface. In production it uses S3, in tests a fake in-memory storage, and the service code never changed."</p></div></details></div>
+        <div class="exercise"><p class="q-text">4. What is dependency injection, and why does it help testing?</p><details><summary>Show a short answer</summary><div class="answer"><p>The class receives what it needs (repository, mail sender) from outside instead of creating it. In tests you pass fakes, so you can test the logic alone, quickly, without a real database or email.</p></div></details></div>
+        <div class="exercise"><p class="q-text">5. How do you test a bug fix?</p><details><summary>Show a short answer</summary><div class="answer"><p>First write a test that reproduces the bug and fails. Then fix the code until the test passes. The test stays, so the bug cannot quietly come back.</p></div></details></div>
+        <div class="exercise"><p class="q-text">6. What do you do when tests are flaky?</p><details><summary>Show a short answer</summary><div class="answer"><p>Find the cause instead of re-running until green: shared data between tests, real time or dates, network calls, or missing waits. Make each test set up its own data, fake the clock and outside services, and wait for a clear condition, not a fixed sleep.</p></div></details></div>
+      </section>
+
+      <section id="quiz-sec">
+        <h2>Quick quiz</h2>
+        <p>Answer each question to see the explanation.</p>
+        <div id="quiz"></div>
+        <script type="application/json" id="quiz-data">[{"q":{"en":"Which test is fastest and should be the most common?","hi":"Which test is fastest and should be the most common?"},"options":["End-to-end test","Unit test","Manual test","Load test"],"answer":1,"why":{"en":"Unit tests are cheap and fast, so they form the base of the test pyramid.","hi":"Unit tests are cheap and fast, so they form the base of the test pyramid."}},{"q":{"en":"\"A class should have one reason to change\" is which principle?","hi":"\"A class should have one reason to change\" is which principle?"},"options":["Open/Closed","Liskov Substitution","Single Responsibility","Dependency Inversion"],"answer":2,"why":{"en":"Single Responsibility: one job per class or module.","hi":"Single Responsibility: one job per class or module."}},{"q":{"en":"Adding a new payment method as a new class, without editing old working code, follows…","hi":"Adding a new payment method as a new class, without editing old working code, follows…"},"options":["Open/Closed","DRY","YAGNI","Interface Segregation"],"answer":0,"why":{"en":"Open for extension, closed for modification.","hi":"Open for extension, closed for modification."}},{"q":{"en":"Why does dependency injection make testing easier?","hi":"Why does dependency injection make testing easier?"},"options":["It makes code run faster","You can pass fake dependencies in tests","It removes the need for tests","It hides errors"],"answer":1,"why":{"en":"Pass a fake repository or mail sender and test the logic alone.","hi":"Pass a fake repository or mail sender and test the logic alone."}},{"q":{"en":"Where should input be validated?","hi":"Where should input be validated?"},"options":["Only in the frontend","Only in the database","On the server, even if the frontend validates too","Nowhere"],"answer":2,"why":{"en":"Anyone can call your API directly, so the server must always check.","hi":"Anyone can call your API directly, so the server must always check."}}]</script>
+      </section>
+
+      <section>
+        <div class="lesson-nav"><a class="btn btn-outline" href="senior-rounds.html">← System design, managerial and HR rounds</a><a class="btn btn-outline" href="./">← Roadmap</a></div>
+        <div class="say"><p>Stuck somewhere? <a href="https://wa.me/919235266579?text=Hi%20Kodivo%2C%20I%20have%20a%20doubt%20in%20the%20backend%20module%3A%20Clean%20code%2C%20SOLID%20and%20testing" target="_blank" rel="noopener">Ask your doubt on WhatsApp</a>, or ask about live classes and mock interviews.</p></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-links"><a href="./">Backend Interview Questions (3–10 Years)</a> · <a href="../dsa/">DSA in JavaScript</a> · <a href="../system-design/">System Design</a> · <a href="../ai/">AI Course</a> · <a href="../cs/">CS Fundamentals</a> · <a href="../projects/">Project Ideas</a> · <a href="../frontend-interview/">Frontend Interview</a> · <a href="../backend-interview/">Backend Interview</a> · <a href="../security/">Cyber Security</a> · <a href="../jobs/">Jobs</a> · <a href="../academy.html">Academy</a> · <a href="../guides.html">Guides</a> · <a href="../">Kodivo</a></div>
+    <div class="container footer-address">📍 <a href="https://www.google.com/maps/search/?api=1&amp;query=Plot+No.+33%2C+Vigyan+Khand%2C+Gomti+Nagar%2C+Lucknow+226010" target="_blank" rel="noopener">Plot No. 33, Vigyan Khand, Gomti Nagar, Lucknow, Uttar Pradesh 226010</a></div>
+    <div class="container">© <span id="year"></span> Kodivo · Written by the Kodivo team · <a href="../privacy.html">Privacy</a></div>
+  </footer>
+
+  <script src="../script.js"></script>
+  <script src="../dsa/dsa.js"></script>
+  <script src="../counter.js" defer></script>
+</body>
+</html>
