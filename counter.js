@@ -1,6 +1,6 @@
 // Private visitor counter (see D:\personal\kodivo-visitor-counter).
 // Sends the page path, plus a "ref" tag when the link has one, e.g.
-// https://agamsahu017.github.io/?ref=lko-rwa, so the dashboard can show which
+// https://kodivo.in/?ref=lko-rwa, so the dashboard can show which
 // WhatsApp group, QR code or post brought the visitor. The counter hashes the
 // IP and never stores it.
 // To stop counting your own visits, open any page once with ?notrack

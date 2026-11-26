@@ -81,7 +81,7 @@
 (function () {
   const $ = (id) => document.getElementById(id);
   const KEY = 'kjob_next';
-  const PAGE = 'https://agamsahu017.github.io/jobs/local.html';
+  const PAGE = 'https://kodivo.in/jobs/local.html';
   function today(add) { const d = new Date(); d.setDate(d.getDate() + (add || 0)); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
   function getNext() { try { return parseInt(localStorage.getItem(KEY) || '1', 10) || 1; } catch (e) { return 1; } }
   function setNext(n) { try { localStorage.setItem(KEY, String(n)); } catch (e) {} }
