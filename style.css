@@ -428,3 +428,4 @@ details p { color: var(--muted); margin-top: 10px; }
 
 /* Business address line in the footer */
 .footer-address { margin-bottom: 6px; }
+.footer-udyam { margin-bottom: 6px; font-size: 0.9em; }
