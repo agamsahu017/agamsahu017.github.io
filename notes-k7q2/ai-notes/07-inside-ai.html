@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Level 7: Inside the AI Brain</title>
+<link rel="stylesheet" href="../notes.css">
+<style>blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--boxline);background:var(--box);border-radius:6px}blockquote p{margin:4px 0}table{display:block;overflow-x:auto}</style>
+</head>
+<body>
+<nav class="top"><a href="../index.html">← All notes</a><a href="index.html">AI notes home</a></nav>
+<div lang="en">
+<h1>Level 7: Inside the AI Brain</h1>
+<p class="muted">English only. Read after Level 1 and Level 4.</p>
+<h2>In one line</h2>
+<blockquote>
+<p>AI grew from fixed <strong>rules</strong> → to <strong>learning from data</strong> → to <strong>deep learning</strong> → to <strong>transformers and LLMs</strong>. An LLM turns text into <strong>token IDs</strong>, turns those into <strong>vectors</strong>, runs them through a huge <strong>neural network</strong>, and gives a <strong>probability for every possible next token</strong>. It learned this by making guesses and fixing its mistakes billions of times (<strong>training</strong>). A raw <strong>base model</strong> only continues text. Extra training turns it into a helpful <strong>assistant</strong>.</p>
+</blockquote>
+<hr>
+
+<h2>1. A short history of AI</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>When</th><th>What happened</th><th>Simple meaning</th></tr></thead>
+<tbody>
+<tr><td>1950</td><td>Alan Turing asks "Can machines think?" (Turing test)</td><td>The question is born</td></tr>
+<tr><td>1956</td><td>The words "Artificial Intelligence" are first used</td><td>AI becomes a subject</td></tr>
+<tr><td>1960s–1980s</td><td>Rule-based and "expert" systems</td><td>Humans write if-else rules by hand. Breaks when a case is not in the rules.</td></tr>
+<tr><td>1990s–2000s</td><td>Machine learning</td><td>The computer finds the rules itself from examples (spam filters, recommendations)</td></tr>
+<tr><td>2012</td><td>Deep learning wins at image recognition, using GPUs</td><td>Big neural networks + lots of data + GPUs = huge jump</td></tr>
+<tr><td>2017</td><td>The Transformer is published ("Attention Is All You Need")</td><td>The design behind every modern LLM</td></tr>
+<tr><td>2018–2020</td><td>BERT, GPT-2, GPT-3</td><td>Bigger models trained on most of the public internet</td></tr>
+<tr><td>Nov 2022</td><td>ChatGPT launches</td><td>AI becomes something normal people use daily</td></tr>
+<tr><td>2023–2024</td><td>Claude, Gemini, Llama; images + voice; open-weight models</td><td>Many companies, many choices</td></tr>
+<tr><td>2025–2026</td><td>Reasoning models, AI agents, MCP, coding agents</td><td>AI that plans, uses tools and does multi-step work</td></tr>
+</tbody></table></div>
+<p><strong>How the words fit inside each other:</strong> AI ⊃ Machine Learning ⊃ Deep Learning ⊃ Generative AI ⊃ LLMs.</p>
+<p class="example"><b>Example:</b> Rule-based = a new cook following a recipe card word by word. Machine learning = a cook who tasted 10,000 dishes and learned what works. An LLM = that cook, but for language.</p>
+<p>🎤 <em>"AI moved from hand-written rules, to machine learning from data, to deep learning with GPUs. The 2017 Transformer made today's LLMs possible, and ChatGPT in 2022 brought them to everyone."</em></p>
+
+<h2>2. Does the AI "know", or does it guess?</h2>
+<p>It <strong>guesses</strong>, but very well. For every step it gives a score (probability) to every possible next token, then picks one.</p>
+<pre><code>Input:  "The capital of India is"
+Model:  " New"    → 91%
+        " Delhi"  → 4%
+        " a"      → 2%
+        ...       (thousands more, tiny %)
+Picks " New", then repeats: "The capital of India is New" → " Delhi" 98% ...
+</code></pre>
+<ul>
+<li>It does not look things up in a database. Its "knowledge" is patterns stored in its <strong>weights</strong> (numbers) during training.</li>
+<li>Common facts get very high probability, so they come out right. Rare facts get low, spread-out probability, so it may pick a wrong one with confidence. That is a <strong>hallucination</strong>.</li>
+<li><strong>Knowledge cutoff</strong>: it only knows what was in its training data. For newer or private facts, give it the data (RAG, tools, web search).</li>
+<li><strong>Temperature</strong> (Level 1) decides how often it picks a less likely token.</li>
+</ul>
+<p class="example"><b>Example:</b> a person who has read lakhs of WhatsApp chats can finish your sentence. They are usually right, but they are not checking any record.</p>
+<p>🎤 <em>"An LLM predicts a probability for each possible next token and samples one, again and again. It doesn't look facts up, so for fresh or private data we give it the data through RAG or tools."</em></p>
+
+<h2>3. Tokenization and token IDs</h2>
+<p>The model only understands numbers. So text goes through these steps:</p>
+<pre><code>"I love chai"
+   ↓ tokenizer (splits text)
+["I", " love", " ch", "ai"]
+   ↓ look up each piece in the vocabulary
+[40, 3021, 523, 1339]          ← token IDs (numbers made up here)
+   ↓ each ID becomes a vector (embedding)
+[[0.12, -0.8, ...], [ ... ], ...]
+   ↓ goes into the neural network
+</code></pre>
+<ul>
+<li>The <strong>vocabulary</strong> is a fixed list of about 100,000–200,000 pieces. Common words are one token. Rare words are split into parts.</li>
+<li>Hindi and other languages often need more tokens for the same meaning, so they cost more and fill the context faster.</li>
+<li>This is why LLMs are sometimes bad at counting letters (like "how many r's in strawberry"): they see pieces, not letters.</li>
+</ul>
+<p>🎤 <em>"A tokenizer splits text into sub-word pieces and maps each piece to an ID from a fixed vocabulary. The IDs become embedding vectors, which are what the model actually works on."</em></p>
+
+<h2>4. How machines store meaning (embeddings, quick recap)</h2>
+<p>Each token becomes a long list of numbers (a <strong>vector</strong>). Words with similar meaning get similar numbers, so they sit close together in "meaning space".</p>
+<ul>
+<li>"doctor" is close to "clinic" and "nurse", far from "cricket".</li>
+<li>Famous example: <strong>king − man + woman ≈ queen</strong>. Directions in this space carry meaning.</li>
+<li>Inside the model, the vector for a word keeps changing as it reads the sentence, so "bank" in "river bank" and "bank loan" ends up different. That is what <strong>attention</strong> does (Level 4).</li>
+</ul>
+<p>Full details: <a href="02-rag.html">Level 2: embeddings and vector search</a>.</p>
+
+<h2>5. The neural network (the computing brain)</h2>
+<p>A neural network is many small maths units (<strong>neurons</strong>) arranged in <strong>layers</strong>.</p>
+<ul>
+<li>One neuron: takes some numbers in, multiplies each by a <strong>weight</strong>, adds them up, then passes the result through a simple function (<strong>activation</strong>) that decides how strongly to "fire".</li>
+<li>Layers: input → many hidden layers → output. Each layer finds slightly bigger patterns than the last.</li>
+<li>All the weights together are the <strong>parameters</strong> (Level 4). Big LLMs have billions to trillions of them.</li>
+<li>Running data through the network once is a <strong>forward pass</strong>. It is mostly huge matrix multiplications, which is why <strong>GPUs</strong> (thousands of small cores working at the same time) are used.</li>
+</ul>
+<p class="example"><b>Example:</b> a chai-stall owner deciding "Should I open the big umbrella?" Inputs: sun (weight high), rain (weight very high), wind (negative weight, it may fly away). Add them up; above a limit = open it. A neural network is millions of such tiny decisions stacked in layers.</p>
+<p>🎤 <em>"A neural network is layers of neurons. Each neuron does a weighted sum plus an activation. The weights are the parameters, and GPUs run these matrix multiplications in parallel."</em></p>
+
+<h2>6. Training: how the brain gets sharper</h2>
+<p>At the start, all weights are random, so the guesses are rubbish. Training fixes them in a loop:</p>
+<ol>
+<li><strong>Guess</strong>: show a piece of text, ask for the next token.</li>
+<li><strong>Check</strong>: compare with the real next token. The size of the mistake is the <strong>loss</strong>.</li>
+<li><strong>Find the blame</strong>: work out how much each weight caused the mistake (<strong>backpropagation</strong>).</li>
+<li><strong>Adjust</strong>: move each weight a tiny step in the direction that lowers the loss (<strong>gradient descent</strong>). The step size is the <strong>learning rate</strong>.</li>
+<li>Repeat for trillions of tokens. One full pass over the data is an <strong>epoch</strong>.</li>
+</ol>
+<p class="example"><b>Example:</b> gradient descent is like walking down a hill in thick fog. You can't see the bottom, but you can feel which way the ground slopes, so you take a small step downhill, again and again. Too big a step and you jump past the valley; too small and it takes forever.</p>
+<ul>
+<li><strong>Overfitting</strong>: the model memorises the training data instead of learning general patterns. It does great on old data and badly on new data. That is why we keep some data aside for testing.</li>
+</ul>
+<p>🎤 <em>"Training is a loop: predict, measure the loss, backpropagate to find each weight's share of the error, and update the weights with gradient descent. Repeated over trillions of tokens."</em></p>
+
+<h2>7. From a base model to an AI assistant</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>What it learns</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>1. Pre-training</td><td>Predict the next token on a huge pile of internet text, books and code</td><td><strong>Base model</strong>: knows a lot, but only continues text</td></tr>
+<tr><td>2. Instruction tuning (SFT)</td><td>Thousands of good example pairs: "question → helpful answer"</td><td>Follows instructions, answers in chat format</td></tr>
+<tr><td>3. Preference tuning (RLHF and similar)</td><td>People (or another AI) rank answers; the model is pushed toward the better ones</td><td>More helpful, honest, safe; says no to harmful asks</td></tr>
+<tr><td>4. The product around it</td><td>System prompt, tools, web search, memory, file upload, safety filters</td><td>The app you use (ChatGPT, Claude.ai)</td></tr>
+</tbody></table></div>
+<p><strong>Base model behaviour example:</strong> ask a base model "What is the capital of France?" and it may reply "What is the capital of Germany? What is the capital of Spain?" because it saw lists of quiz questions online. It is continuing the text, not answering you.</p>
+<p class="example"><b>Example:</b> pre-training = a student who read the whole library. SFT = coaching on how to answer exam questions properly. RLHF = a teacher marking answers "better" or "worse" until the student's style improves. The app = the student now working at a help desk with a phone and a computer.</p>
+<p>🎤 <em>"A base model is pre-trained to predict the next token. Instruction tuning teaches it to follow requests, and preference tuning like RLHF makes it helpful and safe. The chat app then adds a system prompt, tools and memory."</em></p>
+
+<h2>8. Can AI really think?</h2>
+<p><strong>Short honest answer:</strong> it does not think like a human and has no feelings or awareness, but it can do useful step-by-step reasoning.</p>
+<ul>
+<li><strong>Chain of thought</strong>: when a model writes out its steps before the final answer, it gets maths and logic right more often. Each written step becomes context for the next one.</li>
+<li><strong>Reasoning models</strong> (thinking models): trained to do this on their own. They spend extra "thinking tokens" before answering. More thinking = better on hard problems, but slower and costlier. This is called using more <strong>test-time compute</strong>.</li>
+<li>Still weak at: very new kinds of problems, exact counting, long chains where one early mistake spoils the rest, and knowing what it doesn't know.</li>
+<li>Rule for builders: let it reason, but <strong>check results with code</strong> (maths, totals, dates) where you can. Example: Kodivo's Bill Reader checks the GST number and totals in code, not by trusting the model.</li>
+</ul>
+<p>🎤 <em>"LLMs don't think like humans, but writing out reasoning steps improves accuracy, and reasoning models are trained to do that with extra thinking tokens. In production I still verify important outputs with normal code."</em></p>
+<hr>
+
+<h2>Interview questions (answer out loud)</h2>
+<ol>
+<li>Give a short history of AI from rule-based systems to LLMs.</li>
+<li>What is the difference between AI, machine learning, deep learning and generative AI?</li>
+<li>Does an LLM know facts or predict them? What does that mean for hallucination?</li>
+<li>Walk me through what happens to the text "I love chai" before the model sees it.</li>
+<li>What is a neuron, a weight and a layer?</li>
+<li>Explain loss, backpropagation and gradient descent in simple words.</li>
+<li>What is a base model, and how is it turned into a chat assistant?</li>
+<li>What is chain of thought? What is a reasoning model, and when would you not use one?</li>
+</ol>
+<h2>Quiz</h2>
+<ol>
+<li>Why are GPUs used for AI? → <em>The work is mostly huge matrix multiplications, and GPUs do thousands of them at the same time.</em></li>
+<li>A model trained in 2025 doesn't know your clinic's new 2026 fee. Why, and what's the fix? → <em>Knowledge cutoff, and private data was never in training. Give it the data with RAG or a tool call.</em></li>
+<li>The learning rate is set too high. What happens? → <em>Steps are too big, the loss jumps around and may never settle.</em></li>
+<li>Your app does simple FAQ answers. Reasoning model or normal fast model? → <em>Normal fast model. Reasoning adds cost and delay for no gain on easy questions.</em></li>
+</ol>
+</div>
+</body>
+</html>

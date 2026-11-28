@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Level 9: Better RAG (Hybrid Search, BM25, RRF)</title>
+<link rel="stylesheet" href="../notes.css">
+<style>blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--boxline);background:var(--box);border-radius:6px}blockquote p{margin:4px 0}table{display:block;overflow-x:auto}</style>
+</head>
+<body>
+<nav class="top"><a href="../index.html">← All notes</a><a href="index.html">AI notes home</a></nav>
+<div lang="en">
+<h1>Level 9: Better RAG (Hybrid Search, BM25, RRF)</h1>
+<p class="muted">English only. Read <a href="02-rag.html">Level 2: RAG</a> first.</p>
+<h2>In one line</h2>
+<blockquote>
+<p>RAG has two pipelines: <strong>indexing</strong> (load → clean → chunk → embed → store) and <strong>querying</strong> (question → search → pick best → answer with sources). Basic RAG uses only <strong>meaning search (dense)</strong>. Better RAG also uses <strong>keyword search (sparse, BM25)</strong>, merges both lists with <strong>RRF</strong> (<strong>hybrid search</strong>), then a <strong>reranker</strong> picks the best few chunks. You <strong>measure</strong> it with a test set, not by feel.</p>
+</blockquote>
+<hr>
+
+<h2>1. The two pipelines</h2>
+<pre><code>INDEXING (once, or when documents change)
+  load files → clean text → split into chunks → make embeddings
+  → store (vector + text + metadata like page, file, tenant_id)
+
+QUERYING (every question)
+  question → (rewrite it if needed) → search: dense + keyword
+  → merge (RRF) → rerank → top 3–5 chunks → prompt the LLM
+  → answer with citations
+</code></pre>
+<p class="example"><b>Example:</b> indexing = a librarian putting labels and a catalogue card on every book. Querying = you asking the librarian, who checks the catalogue, pulls the best 3 books and reads you the right page.</p>
+<p>🎤 <em>"RAG has an indexing pipeline that chunks, embeds and stores documents with metadata, and a query pipeline that retrieves, reranks and passes the best chunks to the LLM to answer with citations."</em></p>
+
+<h2>2. Chunking strategies</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Strategy</th><th>How it works</th><th>Good / bad</th></tr></thead>
+<tbody>
+<tr><td>Fixed size</td><td>Cut every N tokens</td><td>Easy, but can cut a sentence or table in half</td></tr>
+<tr><td>Fixed size + overlap</td><td>Each chunk repeats the last 10–20% of the previous one</td><td>Ideas on the border are not lost. Most common start.</td></tr>
+<tr><td>Recursive</td><td>Split by section, then paragraph, then sentence, until small enough</td><td>Keeps natural breaks. Good default.</td></tr>
+<tr><td>By structure</td><td>One chunk per page, heading, FAQ item or table row</td><td>Best for handbooks, policies, FAQs; easy citations</td></tr>
+<tr><td>Semantic</td><td>Start a new chunk where the topic changes (using embeddings)</td><td>Clean topics, but slower and costlier to build</td></tr>
+<tr><td>Small-to-big (parent-child)</td><td>Search on small chunks, but send the bigger parent section to the LLM</td><td>Precise search + enough context</td></tr>
+</tbody></table></div>
+<ul>
+<li>Typical size: about 300–800 tokens per chunk. Test what works for your documents.</li>
+<li>Add a small header to each chunk (file name, section title) so it still makes sense on its own.</li>
+<li>Your own example: Kodivo "Ask your documents" chunks <strong>per page</strong>, removes repeated header lines and joins wrapped lines.</li>
+</ul>
+
+<h2>3. Vector databases (quick)</h2>
+<ul>
+<li>Options: <strong>pgvector</strong> (inside Postgres), <strong>Qdrant</strong>, Pinecone, Weaviate, Chroma, Cloudflare Vectorize.</li>
+<li>Each record = <strong>vector</strong> + <strong>payload</strong> (text, page, file, tenant_id, date).</li>
+<li>They use an <strong>approximate nearest neighbour (ANN)</strong> index, usually <strong>HNSW</strong>: very fast, and "almost always" finds the closest ones.</li>
+<li><strong>Metadata filters</strong> are a must: <code>tenant_id = 42</code> so one client never sees another client's data.</li>
+<li>Qdrant is popular because it can hold both dense and sparse vectors and do hybrid search in one place. pgvector is great when you already use Postgres.</li>
+</ul>
+
+<h2>4. Dense vs sparse retrieval</h2>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Dense (embeddings)</th><th>Sparse (keywords)</th></tr></thead>
+<tbody>
+<tr><td>Matches</td><td>Meaning</td><td>Exact words</td></tr>
+<tr><td>Finds "charges" when you ask "fee"?</td><td>✅ Yes</td><td>❌ No (different word)</td></tr>
+<tr><td>Finds "INV-2041", "GSTIN", "Dr. Mehra", error codes?</td><td>❌ Often misses</td><td>✅ Yes</td></tr>
+<tr><td>Short forms, Hinglish, typos</td><td>Mixed</td><td>Good if the same spelling is in the doc</td></tr>
+<tr><td>Tools</td><td>Embedding model + vector DB</td><td>BM25 (Elasticsearch, OpenSearch, Qdrant sparse, Postgres full-text)</td></tr>
+</tbody></table></div>
+<p>"Sparse" because the vector is mostly zeros: one slot per word in the vocabulary, and only the words in the text are non-zero. "Dense" because every slot has a value.</p>
+<p><strong>Real example from your own eval:</strong> in Kodivo docs, short forms like "TC" scored low on meaning search, so the cut-off had to be lowered. Keyword search would have caught "TC" directly. That is the reason hybrid search exists.</p>
+<p>🎤 <em>"Dense retrieval matches meaning using embeddings; sparse retrieval like BM25 matches exact terms. Dense is good for paraphrases, sparse is good for codes, names and IDs, so production systems often combine them."</em></p>
+
+<h2>5. BM25 in simple words</h2>
+<p>BM25 is the classic formula search engines use to score "how well does this chunk match these keywords". Three ideas:</p>
+<ol>
+<li><strong>Word appears more → higher score</strong>, but with diminishing returns. Saying "refund" 10 times is not 10× better than once or twice.</li>
+<li><strong>Rare words count more.</strong> "refund" in a school handbook is rare and important; "the" or "school" is everywhere and counts almost nothing. (This is the <strong>IDF</strong> part.)</li>
+<li><strong>Long chunks get a small penalty</strong>, so a long chunk doesn't win just because it has more words.</li>
+</ol>
+<p class="example"><b>Example:</b> searching "late fee refund". A chunk with "refund" twice and "late fee" once beats a long chunk that says "school" 30 times, because "refund" is rare and "school" is common.</p>
+<ul>
+<li>Postgres full-text search (<code>tsvector</code> + <code>ts_rank</code>) works on similar ideas and is enough for many small apps. True BM25 is in Elasticsearch/OpenSearch, Qdrant (sparse vectors) and some Postgres extensions.</li>
+</ul>
+<p>🎤 <em>"BM25 scores a document higher when query terms appear in it, gives rare terms more weight through IDF, saturates repeated terms, and normalises for document length."</em></p>
+
+<h2>6. Hybrid search and the merging problem</h2>
+<p>Run both searches, then combine. But you <strong>can't just add the scores</strong>: meaning search gives numbers like 0.82, BM25 gives numbers like 12.4. Different scales.</p>
+<p>The easy, popular fix is to ignore the raw scores and use only the <strong>rank position</strong> in each list. That is RRF.</p>
+
+<h2>7. Reciprocal Rank Fusion (RRF)</h2>
+<p>For every chunk: <strong>score = sum of 1 / (k + rank)</strong> across all lists it appears in. <code>k</code> is usually <strong>60</strong>. Rank starts at 1.</p>
+<p><strong>Worked example:</strong> dense list = A, B, C. Keyword list = C, A, D.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Chunk</th><th>Dense rank</th><th>Keyword rank</th><th>RRF score</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>1</td><td>2</td><td>1/61 + 1/62 = <strong>0.0325</strong></td></tr>
+<tr><td>C</td><td>3</td><td>1</td><td>1/63 + 1/61 = <strong>0.0323</strong></td></tr>
+<tr><td>B</td><td>2</td><td>–</td><td>1/62 = 0.0161</td></tr>
+<tr><td>D</td><td>–</td><td>3</td><td>1/63 = 0.0159</td></tr>
+</tbody></table></div>
+<p>Final order: <strong>A, C, B, D</strong>. Chunks found by <em>both</em> searches rise to the top.</p>
+<pre><code>// Tested. lists = arrays of chunk ids, best first.
+function rrf(lists, k = 60) {
+  const scores = {};
+  for (const list of lists) {
+    list.forEach((id, i) =&gt; {
+      scores[id] = (scores[id] || 0) + 1 / (k + i + 1); // rank starts at 1
+    });
+  }
+  return Object.entries(scores).sort((a, b) =&gt; b[1] - a[1]);
+}
+
+rrf([["A", "B", "C"], ["C", "A", "D"]]);
+// → [["A",0.0325], ["C",0.0323], ["B",0.0161], ["D",0.0159]]
+</code></pre>
+<ul>
+<li>Why k = 60? It stops rank 1 from being far too powerful compared with rank 2 or 3. A middle value that works well in practice.</li>
+<li>You can merge more than two lists (e.g. dense + BM25 + a title search).</li>
+</ul>
+<p class="example"><b>Example:</b> two friends each rank their top restaurants. You don't care that one gave "9.2/10" and the other "4 stars". A place in the top 3 of <em>both</em> lists is the safe pick.</p>
+<p>🎤 <em>"Hybrid search runs dense and keyword retrieval in parallel. Because their scores are on different scales, I merge them with Reciprocal Rank Fusion: each document gets the sum of 1 over k plus its rank, with k around 60."</em></p>
+
+<h2>8. Reranking</h2>
+<ul>
+<li>First search is fast but rough. So fetch more (say top 20–50), then a <strong>reranker</strong> reads the question and each chunk <strong>together</strong> and gives a sharper relevance score. Keep the top 3–5.</li>
+<li>Rerankers: Cohere Rerank, open models like bge-reranker, or a small LLM call.</li>
+<li>Trade-off: better answers, but adds some delay and cost.</li>
+</ul>
+<p class="example"><b>Example:</b> HR first filters 50 CVs by keywords (fast). Then a manager actually reads those 50 against the job and picks 5 for interview (slow but accurate).</p>
+
+<h2>9. Improving the question</h2>
+<ul>
+<li><strong>Query rewriting:</strong> follow-up "And on Sunday?" means nothing alone. Rewrite it to "What are the clinic timings on Sunday?" before searching.</li>
+<li><strong>Multi-query:</strong> make 2–3 versions of the question, search all, merge with RRF.</li>
+<li><strong>HyDE:</strong> ask the LLM to write a fake answer, then search with that (it often looks more like the real document than the question does).</li>
+<li><strong>Filters:</strong> use metadata (date, department, tenant) before searching.</li>
+</ul>
+
+<h2>10. Measuring RAG (don't trust "looks fine")</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Check</th><th>Question it answers</th></tr></thead>
+<tbody>
+<tr><td>Hit rate / recall@k</td><td>Was the right chunk in the top k results?</td></tr>
+<tr><td>MRR</td><td>How high up was the first right chunk?</td></tr>
+<tr><td>Faithfulness (groundedness)</td><td>Is every claim in the answer supported by the chunks?</td></tr>
+<tr><td>Correctness</td><td>Does it match the expected answer?</td></tr>
+<tr><td>"Not in document" handling</td><td>Does it say "I don't know" instead of making things up?</td></tr>
+</tbody></table></div>
+<p><strong>Your own example:</strong> Kodivo docs eval had 40 questions (7 not in the document), graded by another model: 40/40 correct, right page 31/33. Run it again after every change to chunking, prompts or models.</p>
+
+<h2>11. Common RAG problems and fixes</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Problem</th><th>Likely fix</th></tr></thead>
+<tbody>
+<tr><td>Misses exact codes, names, IDs</td><td>Add keyword search (hybrid)</td></tr>
+<tr><td>Right chunk found but answer is wrong</td><td>Better prompt, rerank, send fewer but better chunks</td></tr>
+<tr><td>Answer cut in half / missing context</td><td>Bigger chunks, overlap, or small-to-big</td></tr>
+<tr><td>Follow-up questions fail</td><td>Query rewriting with chat history</td></tr>
+<tr><td>Makes up answers</td><td>Rule "answer only from sources, else say you don't know" + citations + a score cut-off</td></tr>
+<tr><td>One client sees another's data</td><td>Tenant filter on every search (never trust the prompt for this)</td></tr>
+<tr><td>Old info returned</td><td>Re-index on update, delete old chunks, date filter</td></tr>
+</tbody></table></div>
+<hr>
+
+<h2>Interview questions (answer out loud)</h2>
+<ol>
+<li>Explain the indexing pipeline and the query pipeline of RAG.</li>
+<li>Name three chunking strategies and when you'd use each.</li>
+<li>What is the difference between dense and sparse retrieval?</li>
+<li>Explain BM25 in simple words.</li>
+<li>What is hybrid search? Why can't you just add the two scores?</li>
+<li>Explain Reciprocal Rank Fusion with a small example.</li>
+<li>What does a reranker do, and what is the trade-off?</li>
+<li>How do you evaluate a RAG system?</li>
+</ol>
+<h2>Quiz</h2>
+<ol>
+<li>Users search invoice numbers like "INV-2041" and the bot can't find them. Fix? → <em>Add keyword (BM25) search and merge with RRF.</em></li>
+<li>Chunk X is rank 1 in dense and rank 1 in keyword search, k = 60. RRF score? → <em>1/61 + 1/61 ≈ 0.0328.</em></li>
+<li>Why fetch top 30 and then keep only 5? → <em>Fast search is rough; the reranker picks the truly best 5 from a wider net.</em></li>
+<li>A user asks "what about weekends?" and RAG returns random chunks. Why? → <em>The follow-up has no topic. Rewrite it into a full question using chat history before searching.</em></li>
+</ol>
+</div>
+</body>
+</html>

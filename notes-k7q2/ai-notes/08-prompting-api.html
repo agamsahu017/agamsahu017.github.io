@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Level 8: Prompting, Context and LLM APIs</title>
+<link rel="stylesheet" href="../notes.css">
+<style>blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--boxline);background:var(--box);border-radius:6px}blockquote p{margin:4px 0}table{display:block;overflow-x:auto}</style>
+</head>
+<body>
+<nav class="top"><a href="../index.html">← All notes</a><a href="index.html">AI notes home</a></nav>
+<div lang="en">
+<h1>Level 8: Prompting, Context and LLM APIs</h1>
+<p class="muted">English only. Builds on Level 1 (prompt, system prompt) and Level 6 (Claude API, JSON output).</p>
+<h2>In one line</h2>
+<blockquote>
+<p>Pick a <strong>prompting technique</strong> (zero-shot, few-shot, step by step) → put only the <strong>right information</strong> in the context window (<strong>context engineering</strong>) → call the API from your <strong>server</strong>, send the full chat each time, and <strong>stream</strong> the answer so it feels fast → <strong>protect</strong> the key and the budget with limits → keep <strong>cost</strong> low with the right model and caching.</p>
+</blockquote>
+<hr>
+
+<h2>1. Prompting techniques</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Technique</th><th>What you do</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td><strong>Zero-shot</strong></td><td>Just ask. No examples.</td><td>Simple, common tasks ("Summarise this in 3 lines")</td></tr>
+<tr><td><strong>Few-shot</strong></td><td>Give 2–5 examples of input → output, then the real input</td><td>You need a fixed style or format, or the task is unusual</td></tr>
+<tr><td><strong>Role prompting</strong></td><td>"You are a senior CA explaining GST to a shop owner"</td><td>To set tone and level of detail</td></tr>
+<tr><td><strong>Step by step (chain of thought)</strong></td><td>Ask it to think through the steps before the final answer</td><td>Maths, logic, multi-step decisions. Reasoning models do this on their own.</td></tr>
+<tr><td><strong>Clear format</strong></td><td>Say exactly what shape you want; wrap your data in tags like <code>&lt;document&gt;...&lt;/document&gt;</code></td><td>Always. Tags stop the model mixing up your rules and your data.</td></tr>
+<tr><td><strong>Prompt chaining</strong></td><td>Break a big job into small calls: extract → check → write</td><td>Long or complex jobs; each step is easier to test</td></tr>
+<tr><td><strong>Self-check</strong></td><td>Ask it to review its answer against the rules (or use a second call)</td><td>When mistakes are costly</td></tr>
+</tbody></table></div>
+<p><strong>Few-shot example (classify customer messages):</strong></p>
+<pre><code>Classify the message as BOOKING, PRICE, COMPLAINT or OTHER.
+
+Message: "Kal 5 baje ka slot milega?"   → BOOKING
+Message: "Cleaning kitne ki hai?"        → PRICE
+Message: "Doctor 1 hour late the"        → COMPLAINT
+
+Message: "Sunday ko khula hai kya?"     →
+</code></pre>
+<p><strong>A good prompt usually has:</strong> role → task → context/data → rules → output format → examples.</p>
+<p class="example"><b>Example:</b> zero-shot = "make tea". Few-shot = showing the new helper three cups you like (less sugar, strong, with ginger) and then saying "make one like these".</p>
+<p>🎤 <em>"Zero-shot gives no examples, few-shot gives a few input-output examples to lock the format. For multi-step problems I ask for step-by-step reasoning or use a reasoning model, and I always specify the output format."</em></p>
+
+<h2>2. Context engineering</h2>
+<p>Prompt engineering is about <em>how you ask</em>. <strong>Context engineering</strong> is about <em>what information you put in front of the model</em> for each call. In real apps this matters more.</p>
+<p>What can go into the context window:</p>
+<ul>
+<li>System prompt (role and rules)</li>
+<li>Retrieved documents (RAG)</li>
+<li>Chat history</li>
+<li>Tool definitions and tool results</li>
+<li>Long-term memory about the user (saved facts)</li>
+<li>The user's current message</li>
+</ul>
+<p>Rules of thumb:</p>
+<ul>
+<li><strong>Right info, right amount.</strong> More text is not better. Too much noise makes answers worse ("lost in the middle": facts buried in a long context get missed) and costs more.</li>
+<li><strong>Trim old history.</strong> Keep the last few turns as they are; replace older ones with a short summary.</li>
+<li><strong>Put stable parts first</strong> (system prompt, tool list, fixed docs) so <strong>prompt caching</strong> can reuse them cheaply on every call.</li>
+<li><strong>Label everything</strong> with tags, so the model knows what is a rule, what is data, and what is the question.</li>
+<li><strong>For agents:</strong> keep tool results short (return only needed fields, not a full 5 MB JSON).</li>
+</ul>
+<p class="example"><b>Example:</b> briefing a doctor before a patient walks in. You don't hand over the patient's whole 20-year file. You give: name, age, today's problem, allergies, last two reports. That is context engineering.</p>
+<p>🎤 <em>"Context engineering means choosing what goes into the context window on each call: rules, retrieved data, trimmed history, tool results. The goal is the smallest set of information that lets the model answer correctly."</em></p>
+
+<h2>3. How an LLM API call works</h2>
+<ul>
+<li>The API is <strong>stateless</strong>: it remembers nothing between calls. To have a chat, <strong>you send the whole conversation every time</strong> (messages with roles <code>user</code> and <code>assistant</code>), plus the system prompt.</li>
+<li><code>max_tokens</code> = the most tokens it may write back. Too small and answers get cut off (and thinking models may return nothing).</li>
+<li>The response tells you <strong>why it stopped</strong> (finished, hit max_tokens, wants to call a tool) and <strong>how many tokens</strong> were used. Log both.</li>
+<li><strong>Pick the model by the job:</strong> small, fast, cheap model for simple tasks; bigger model for hard reasoning or writing.</li>
+</ul>
+<p>Full code example: <a href="06-project-tech.html">Level 6, section 4 (Claude API)</a>.</p>
+
+<h2>4. Streaming responses</h2>
+<p>Without streaming, the user stares at a spinner until the whole answer is ready (maybe 10 seconds). With <strong>streaming</strong>, words appear as they are made, like typing. Same total time, but it <strong>feels</strong> much faster.</p>
+<ul>
+<li>The key number is <strong>time to first token</strong> (how soon the first word shows).</li>
+<li>Usually sent as <strong>Server-Sent Events (SSE)</strong>: one HTTP response that stays open and sends small pieces.</li>
+<li>Flow: browser → your server → AI API (stream) → your server forwards each piece → browser adds it to the screen.</li>
+</ul>
+<pre><code>// Node (server side). Uses the official Anthropic SDK.
+import Anthropic from "@anthropic-ai/sdk";
+const client = new Anthropic(); // reads ANTHROPIC_API_KEY from env
+
+const stream = client.messages.stream({
+  model: "claude-haiku-5-5",
+  max_tokens: 1000,
+  messages: [{ role: "user", content: "Write 3 short tips for a clinic website." }],
+});
+
+stream.on("text", (text) =&gt; process.stdout.write(text)); // each small piece
+const final = await stream.finalMessage();               // full answer at the end
+console.log("\nTokens used:", final.usage.input_tokens, "+", final.usage.output_tokens);
+</code></pre>
+<p><strong>Watch out:</strong> if you need JSON to save in a database, it's often simpler to not stream (or wait for the end), because half a JSON can't be parsed.</p>
+<p class="example"><b>Example:</b> a dhaba that serves rotis one by one as they come off the tawa, instead of making you wait until all 10 are ready.</p>
+<p>🎤 <em>"Streaming sends the answer token by token, usually over SSE, so time to first token is low and the app feels fast. I stream to the UI, and wait for the final message when I need complete structured output."</em></p>
+
+<h2>5. Protecting your API key and your money</h2>
+<p><strong>Rule 1: the API key never goes to the browser or the mobile app.</strong> Anyone can open DevTools and copy it. Always call the AI from your own backend (a <strong>proxy</strong>).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Protection</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td>Key only in server env / secrets (not in git, not in <code>.env.example</code>)</td><td>Stops key theft</td></tr>
+<tr><td>Login or a signed token for your API</td><td>Only your users can call it</td></tr>
+<tr><td><strong>Rate limit</strong> per IP / per user (e.g. 8 per minute, 20 per day)</td><td>Stops one person or bot draining you</td></tr>
+<tr><td><strong>Daily global budget cap</strong></td><td>Worst-case bill is known in advance</td></tr>
+<tr><td>Limit input length and <code>max_tokens</code></td><td>Stops huge, costly requests</td></tr>
+<tr><td>CORS allow-list of your domains</td><td>Other websites can't use your endpoint from a browser</td></tr>
+<tr><td>Timeouts + retry with backoff on 429 / overloaded errors</td><td>App survives busy periods</td></tr>
+<tr><td>Fallback answer if AI is down</td><td>User still gets something</td></tr>
+<tr><td>Log tokens and cost per request</td><td>You can see abuse and spending</td></tr>
+<tr><td>Spend limit in the provider console</td><td>Last safety net</td></tr>
+</tbody></table></div>
+<p><strong>Your own example:</strong> the Kodivo demo Worker does exactly this: key as a Cloudflare secret, 8/min and 20/day per IP, 150/day global cap, allowed origins list, and old pre-set answers as fallback.</p>
+<p>🎤 <em>"I never expose the key in the client. All calls go through a backend proxy with auth, per-user rate limits, a daily budget cap, input and max_tokens limits, CORS, retries with backoff and a fallback."</em></p>
+
+<h2>6. Keeping cost low</h2>
+<ul>
+<li><strong>Token maths:</strong> cost = (input tokens × input price) + (output tokens × output price). Output tokens are usually several times more expensive than input.</li>
+<li><strong>Model routing:</strong> cheap model first; send only hard cases to the big model.</li>
+<li><strong>Prompt caching:</strong> repeated system prompts and documents are charged much less when cached.</li>
+<li><strong>Shorter context:</strong> send top 3–5 chunks, not 20; summarise old history.</li>
+<li><strong>Cache whole answers</strong> for very common questions (like "timing?").</li>
+<li><strong>Batch API</strong> for work that can wait (night reports, bulk tagging): cheaper, results come later.</li>
+</ul>
+<p class="example"><b>Example:</b> you don't send the senior doctor to check every cold. The junior handles normal cases; only tricky ones go up. That is model routing.</p>
+
+<h2>7. Multimodal apps (images, audio, video)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Type</th><th>Meaning</th><th>Example use</th></tr></thead>
+<tbody>
+<tr><td>Vision (image in)</td><td>Model reads images, screenshots, PDFs</td><td>Bill Reader, ID check, reading a prescription</td></tr>
+<tr><td>Speech-to-text (STT)</td><td>Audio → text</td><td>Voice notes on WhatsApp → text for the bot</td></tr>
+<tr><td>Text-to-speech (TTS)</td><td>Text → natural voice</td><td>Voice replies, phone bots, video narration</td></tr>
+<tr><td>Image / video generation</td><td>Text → picture or clip</td><td>Ads, social media posts</td></tr>
+</tbody></table></div>
+<p><strong>A typical AI content pipeline</strong> (for example, auto-making short videos):</p>
+<pre><code>topic → LLM writes script (JSON: scenes + lines)
+      → TTS makes the voice for each line
+      → captions from the voice timings
+      → images/clips per scene
+      → video tool joins it all (e.g. ffmpeg)
+      → save to object storage (S3 / R2)
+      → post with the social media API
+</code></pre>
+<ul>
+<li>These steps are slow, so run them as <strong>background jobs in a queue</strong> (Level 6), with a status the user can check.</li>
+<li>Make each step <strong>retry-safe</strong>: if TTS fails on scene 4, redo only scene 4.</li>
+<li>Store outputs of each step, so you don't pay twice for the same thing.</li>
+</ul>
+<p>🎤 <em>"For multimodal pipelines I break the job into steps like script, voice, captions and render, run them as queued background jobs, store each step's output, and make each step retryable."</em></p>
+<hr>
+
+<h2>Interview questions (answer out loud)</h2>
+<ol>
+<li>What is the difference between zero-shot and few-shot prompting? When do you use each?</li>
+<li>What is chain-of-thought prompting?</li>
+<li>What is context engineering, and how is it different from prompt engineering?</li>
+<li>The API is stateless. How do you build a chat with memory?</li>
+<li>What is streaming, why use it, and when would you not stream?</li>
+<li>How do you protect an LLM API key and stop someone running up your bill?</li>
+<li>Give five ways to reduce LLM cost in production.</li>
+<li>Design a pipeline that turns a topic into a narrated video.</li>
+</ol>
+<h2>Quiz</h2>
+<ol>
+<li>A friend puts the API key in React code "but in a .env file". Safe? → <em>No. Frontend env values end up in the JS bundle and anyone can read them. Call the AI from a backend.</em></li>
+<li>Your bot starts forgetting what the user said 40 messages ago. Why, and a fix? → <em>History got too long or was trimmed. Keep recent turns and add a short summary of older ones.</em></li>
+<li>You need the model to always reply in one fixed JSON shape. Which helps most? → <em>Structured output / JSON schema (Level 6), plus a clear format and a few examples.</em></li>
+<li>Answers feel slow even though they take only 6 seconds. Cheapest fix? → <em>Stream the response so the first words show in under a second.</em></li>
+</ol>
+</div>
+</body>
+</html>
