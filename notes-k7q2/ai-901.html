@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>AI-901 Azure AI Fundamentals: Simple Notes</title>
+<link rel="stylesheet" href="notes.css">
+<style>table{display:block;overflow-x:auto}.toc li{margin:2px 0}.tick{color:#16a34a;font-weight:700}</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">← All notes</a><a href="ai-notes/index.html">AI notes</a></nav>
+
+<h1>AI-901: Azure AI Fundamentals, in simple words</h1>
+<p class="muted">Exam notes based on Microsoft's official study guide ("skills measured as of 15 April 2026"). Checked 2 Dec 2026. Microsoft changes exam topics from time to time, so look at the study guide once before you book.</p>
+
+<div class="box">
+<p><strong>The whole exam in one line:</strong> know <strong>what kinds of AI exist and how to use them responsibly</strong> (about 40–45%), and know <strong>how to build small AI apps in Microsoft Foundry</strong>: chat, agents, text, speech, images and pulling data out of files (about 55–60%).</p>
+</div>
+
+<h2>Contents</h2>
+<ol class="toc">
+<li><a href="#exam">Exam facts and what you need first</a></li>
+<li><a href="#plan">Step-by-step study plan (hours)</a></li>
+<li><a href="#rai">Responsible AI: the 6 principles</a></li>
+<li><a href="#genai">How generative AI works</a></li>
+<li><a href="#models">Choosing and deploying a model</a></li>
+<li><a href="#workloads">AI workloads (types of AI jobs)</a></li>
+<li><a href="#foundry">Microsoft Foundry: the basics</a></li>
+<li><a href="#chatapp">Build a chat app with the Foundry SDK</a></li>
+<li><a href="#agents">Agents in Foundry</a></li>
+<li><a href="#textspeech">Text and speech apps</a></li>
+<li><a href="#vision">Vision and image generation</a></li>
+<li><a href="#cu">Information extraction with Content Understanding</a></li>
+<li><a href="#cheat">Cheat sheet: "if the question says X, answer Y"</a></li>
+<li><a href="#quiz">Practice quiz (tap to see answers)</a></li>
+<li><a href="#links">Official links</a></li>
+</ol>
+
+<h2 id="exam">1. Exam facts and what you need first</h2>
+<div class="table-wrap"><table>
+<tbody>
+<tr><th>Exam</th><td>AI-901. It replaced AI-900, which retired on 30 June 2026. Passing it gives you <em>Microsoft Certified: Azure AI Fundamentals</em>.</td></tr>
+<tr><th>Level</th><td>Beginner ("start of your career in AI solution development")</td></tr>
+<tr><th>Pass mark</th><td>700 out of 1000</td></tr>
+<tr><th>Fee</th><td>$99 in the US. In India, websites quote about ₹3,700 + GST. You see the exact price before paying.</td></tr>
+<tr><th>Where</th><td>Online from home (Pearson VUE, webcam needed) or at a test centre</td></tr>
+<tr><th>Validity</th><td>Check the "Renewal" section of the certification page before you tell anyone. Fundamentals certificates have usually not expired, but associate-level ones (like AI-102) last 1 year with a free online renewal.</td></tr>
+</tbody></table></div>
+
+<h3>What you should know before starting</h3>
+<p>There's no exam you must pass first. But Microsoft says you should have:</p>
+<ul>
+<li><strong>Basic Python</strong>: variables, functions, lists, dictionaries, <code>import</code>, <code>pip install</code>. You read short code, you don't write big programs. <em>You're a developer, so 2–3 hours of Python syntax is enough.</em></li>
+<li><strong>Basic Azure</strong>: what a subscription, resource group, resource, endpoint and key are (see section 7).</li>
+<li><strong>Basic idea of REST APIs and SDKs</strong>: you already use these daily.</li>
+</ul>
+<p class="example"><b>Example:</b> it's like a driving test. The theory part (section 3–6) is the rules of the road. The practical part (section 7–12) is actually driving the car in Foundry. Most marks come from the practical part.</p>
+
+<h2 id="plan">2. Step-by-step study plan</h2>
+<p>About <strong>25–30 hours</strong> in total (more than AI-900, because of the hands-on Foundry part).</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Step</th><th>What to do</th><th>Hours</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Read this page once, top to bottom, without trying to remember everything</td><td>1–2</td></tr>
+<tr><td>2</td><td>Python syntax refresh (any free "Python in 1 hour" video)</td><td>2–3</td></tr>
+<tr><td>3</td><td>Make a free Azure account. Open Microsoft Foundry (<code>ai.azure.com</code>) and click around</td><td>1</td></tr>
+<tr><td>4</td><td>Microsoft Learn course for AI-901 (linked from the exam page). Do every lab. Delete resources after each lab so you aren't charged</td><td>12–15</td></tr>
+<tr><td>5</td><td>A YouTube full course or "study cram" for AI-901 (John Savill, freeCodeCamp / Andrew Brown). AI-900 videos still help for sections 3–6 only</td><td>3–4</td></tr>
+<tr><td>6</td><td>Free official practice assessment. Repeat until you get 80%+ twice. Re-read the topic of every wrong answer</td><td>3–4</td></tr>
+<tr><td>7</td><td>Exam morning: read only the <a href="#cheat">cheat sheet</a></td><td>0.5</td></tr>
+</tbody></table></div>
+<p><strong>At 1 hour on weekdays + 3 hours on weekends:</strong> about 3 weeks.</p>
+
+<h2 id="rai">3. Responsible AI: the 6 principles</h2>
+<p>Microsoft has 6 principles. Exam questions give you a situation and ask "which principle is this?". Learn one simple example for each.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Principle</th><th>Simple meaning</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><strong>Fairness</strong></td><td>Treat all people equally. No bias.</td><td>A loan AI must not reject people because of gender, caste or religion.</td></tr>
+<tr><td><strong>Reliability and safety</strong></td><td>Works correctly every time, and fails safely.</td><td>A medical AI is tested a lot before use. A self-driving car stops safely if a sensor breaks.</td></tr>
+<tr><td><strong>Privacy and security</strong></td><td>Protect people's data.</td><td>Don't store Aadhaar numbers from chats. Hide personal data before training.</td></tr>
+<tr><td><strong>Inclusiveness</strong></td><td>Useful for everyone, including people with disabilities.</td><td>An app that supports screen readers, voice input and Hindi.</td></tr>
+<tr><td><strong>Transparency</strong></td><td>People should understand what the AI does and its limits.</td><td>Tell users "you're chatting with an AI", and explain why a loan was rejected.</td></tr>
+<tr><td><strong>Accountability</strong></td><td>Humans are responsible for the AI's results.</td><td>A company team owns the AI system and answers for its mistakes.</td></tr>
+</tbody></table></div>
+<p class="example"><b>Memory trick:</b> <b>F-R-P-I-T-A</b>: "<b>F</b>air <b>R</b>ules <b>P</b>rotect <b>I</b>ndia's <b>T</b>rust and <b>A</b>ccountability".</p>
+<div class="box"><strong>Tricky pair:</strong> <em>Transparency</em> = people understand how it works. <em>Accountability</em> = a human or team takes responsibility for it.</div>
+
+<h2 id="genai">4. How generative AI works</h2>
+<ul>
+<li><strong>Generative AI</strong> makes new content: text, images, code, audio.</li>
+<li><strong>LLM (large language model)</strong>: a model trained on a huge amount of text. It predicts the <strong>next token</strong> again and again to write an answer.</li>
+<li><strong>Token</strong>: a small piece of text (about ¾ of an English word). You pay per token, and models have a limit on how many tokens they can read at once (the <strong>context window</strong>).</li>
+<li><strong>Prompt</strong>: what you send to the model.
+<ul>
+<li><strong>System prompt (system message)</strong>: sets the rules and role. <em>"You are a helpful school assistant. Answer in simple English. Only answer about our school."</em></li>
+<li><strong>User prompt</strong>: the user's actual question.</li>
+</ul></li>
+<li><strong>Multimodal model</strong>: understands more than text, for example images and audio.</li>
+<li><strong>Embedding</strong>: turns text into a list of numbers so a computer can find "similar meaning". Used for search and RAG.</li>
+<li><strong>Grounding / RAG</strong>: giving the model your own data (documents) with the question so it answers from facts, not from memory.</li>
+<li><strong>Hallucination</strong>: the model confidently says something false. Fix with grounding, clear prompts and human checks.</li>
+</ul>
+
+<h3>Writing good prompts</h3>
+<ol>
+<li>Give a clear role and task in the system prompt.</li>
+<li>Say the format you want ("3 bullet points", "JSON", "under 50 words").</li>
+<li>Give an example of a good answer (this is called <strong>few-shot</strong> prompting; no example = <strong>zero-shot</strong>).</li>
+<li>Give context or data to use, and say what to do if the answer isn't there ("say I don't know").</li>
+</ol>
+
+<h2 id="models">5. Choosing and deploying a model</h2>
+<h3>Pick a model by what it can do</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>You need</th><th>Pick</th></tr></thead>
+<tbody>
+<tr><td>Chat, writing, summary, Q&amp;A</td><td>A chat / language model (LLM)</td></tr>
+<tr><td>Cheaper and faster for simple jobs</td><td>A small model (small language model, "mini" versions)</td></tr>
+<tr><td>Hard reasoning, maths, multi-step planning</td><td>A reasoning model (slower and costlier)</td></tr>
+<tr><td>Understand photos or voice</td><td>A multimodal model</td></tr>
+<tr><td>Make a new image</td><td>An image-generation model</td></tr>
+<tr><td>Search by meaning</td><td>An embedding model</td></tr>
+</tbody></table></div>
+<p>The <strong>model catalog</strong> in Foundry lists many models (from Microsoft, OpenAI, Meta, Mistral and others) with their abilities and prices. You compare them there, and can check <strong>benchmarks</strong> (scores) too.</p>
+
+<h3>Deployment: making a model ready to use</h3>
+<p>You can't call a model until you <strong>deploy</strong> it. A deployment gives it a name you use in code, and an <strong>endpoint</strong> (URL).</p>
+<ul>
+<li><strong>Pay-as-you-go (standard)</strong>: pay per token used. Best for learning, testing and most apps.</li>
+<li><strong>Provisioned throughput</strong>: you reserve fixed capacity and pay for it whether you use it or not. Best for big, steady traffic where speed must be predictable.</li>
+<li><strong>Batch</strong>: send many requests together and get results later, cheaper. Best for jobs that aren't urgent (for example, summarising 10,000 old tickets overnight).</li>
+<li>Some deployments are <strong>global</strong> (Azure picks the data centre) and some keep data in a chosen region or area. Pick a regional option when the data must stay in one place.</li>
+</ul>
+
+<h3>Settings (parameters) you can change</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>What it does</th><th>Simple rule</th></tr></thead>
+<tbody>
+<tr><td><strong>Temperature</strong></td><td>How random / creative the answer is</td><td>Low (0–0.3) for facts and support bots. High (0.7+) for stories and ideas.</td></tr>
+<tr><td><strong>Top P</strong></td><td>Another way to control randomness</td><td>Change temperature <em>or</em> top P, not both.</td></tr>
+<tr><td><strong>Max tokens / max response</strong></td><td>Longest answer allowed</td><td>Lower it to save money and keep answers short.</td></tr>
+<tr><td><strong>Stop sequences</strong></td><td>Text that makes the model stop writing</td><td>Used to end the answer at a fixed point.</td></tr>
+<tr><td><strong>Frequency / presence penalty</strong></td><td>Reduce repeating the same words / topics</td><td>Raise if the answer repeats itself.</td></tr>
+<tr><td><strong>Past messages included</strong></td><td>How much chat history goes with each request</td><td>More history = better memory but more tokens.</td></tr>
+</tbody></table></div>
+<p class="example"><b>Example:</b> temperature is like spice in food. A bank's support bot needs no spice (low). A poem writer needs lots of spice (high).</p>
+
+<h2 id="workloads">6. AI workloads (types of AI jobs)</h2>
+<p>Many questions are "which kind of AI fits this situation?".</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Workload</th><th>What it does</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><strong>Generative AI</strong></td><td>Creates new text, code or images</td><td>Write a product description</td></tr>
+<tr><td><strong>Agentic AI (agents)</strong></td><td>AI that plans and <em>takes actions</em> using tools</td><td>Checks the calendar, books a meeting, sends a confirmation email</td></tr>
+<tr><td><strong>Text analysis</strong></td><td>Understands text that already exists</td><td>Find angry customer reviews</td></tr>
+<tr><td><strong>Speech</strong></td><td>Voice to text, text to voice, translation</td><td>Call-centre call transcripts</td></tr>
+<tr><td><strong>Computer vision</strong></td><td>Understands images and video</td><td>Count people in a shop camera</td></tr>
+<tr><td><strong>Information extraction</strong></td><td>Pulls fixed fields out of documents, images, audio, video</td><td>Read invoice number, date and total from a bill</td></tr>
+</tbody></table></div>
+
+<h3>Text analysis techniques</h3>
+<ul>
+<li><strong>Keyword (key phrase) extraction</strong>: main topics. <em>"The hotel room was clean but the wifi was slow"</em> → <em>hotel room, wifi</em>.</li>
+<li><strong>Entity detection (named entity recognition)</strong>: finds names of people, places, dates, companies, amounts. <em>"Agam visited Lucknow on 5 May"</em> → person, place, date.</li>
+<li><strong>Sentiment analysis</strong>: positive, negative, neutral or mixed (with a confidence score).</li>
+<li><strong>Summarization</strong>: makes long text short.</li>
+<li>Also good to know: <strong>language detection</strong> (which language is this?) and <strong>PII detection</strong> (find and hide personal data like phone numbers).</li>
+</ul>
+
+<h3>Speech</h3>
+<ul>
+<li><strong>Speech recognition = speech to text (STT)</strong>: audio → written words. Example: meeting captions.</li>
+<li><strong>Speech synthesis = text to speech (TTS)</strong>: written words → spoken voice. Example: reading a bus announcement out loud. You can choose voices and languages.</li>
+<li><strong>Speech translation</strong>: speak in Hindi, get English text or voice.</li>
+</ul>
+<div class="box"><strong>Don't mix up:</strong> <em>recognition</em> = the computer <em>listens</em>. <em>Synthesis</em> = the computer <em>speaks</em>.</div>
+
+<h3>Computer vision</h3>
+<ul>
+<li><strong>Image classification</strong>: what is this whole image? ("a cat")</li>
+<li><strong>Object detection</strong>: where are things in the image? (boxes around each car)</li>
+<li><strong>OCR (optical character recognition)</strong>: read printed or handwritten text from an image</li>
+<li><strong>Image captioning / description</strong>: write a sentence about the image</li>
+<li><strong>Face detection</strong>: find faces. (Face <em>identification</em> is restricted by Microsoft for responsible-AI reasons.)</li>
+<li><strong>Image generation</strong>: make a new image from a text prompt ("a poster of a diya at night")</li>
+</ul>
+
+<h2 id="foundry">7. Microsoft Foundry: the basics</h2>
+<p><strong>Microsoft Foundry</strong> is Microsoft's one place to build AI apps and agents on Azure. You use it in the browser (the <strong>Foundry portal</strong>, <code>ai.azure.com</code>) or from code (the <strong>Foundry SDK</strong>).</p>
+<h3>Azure words you need</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Word</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Subscription</td><td>Your Azure account for billing</td></tr>
+<tr><td>Resource group</td><td>A folder that holds related resources. Delete the folder = delete everything inside (great for cleaning up after labs)</td></tr>
+<tr><td>Resource</td><td>One service you created (for example, a Foundry resource)</td></tr>
+<tr><td>Project</td><td>Your workspace inside Foundry, where you deploy models and build agents</td></tr>
+<tr><td>Region</td><td>Which data centre location (for example, East US, Central India). Not every model is in every region</td></tr>
+<tr><td>Endpoint</td><td>The URL your code calls</td></tr>
+<tr><td>Key</td><td>A secret password for the endpoint. Never put it in code or GitHub</td></tr>
+<tr><td>Microsoft Entra ID</td><td>Azure's login system. Safer than keys: your code signs in as a user or app (<code>DefaultAzureCredential</code> in Python)</td></tr>
+</tbody></table></div>
+
+<h3>What you do in the Foundry portal</h3>
+<ol>
+<li><strong>Create a project</strong> (this also creates the Foundry resource).</li>
+<li>Open the <strong>model catalog</strong>, pick a model, click <strong>Deploy</strong>.</li>
+<li>Test it in the <strong>playground</strong>: type a system prompt, chat with it, change temperature and max tokens.</li>
+<li>Click <strong>View code</strong> to get ready-made sample code with your endpoint.</li>
+<li>Use <strong>Foundry Tools</strong> for ready services like Language, Speech, Vision and Content Understanding.</li>
+<li>Turn on <strong>content filters / guardrails</strong> to block harmful input and output (this is responsible AI in practice).</li>
+</ol>
+
+<h2 id="chatapp">8. Build a small chat app with the Foundry SDK</h2>
+<p>The exam wants you to <em>read and understand</em> short Python code like this. The steps never change:</p>
+<ol>
+<li>Install the packages (<code>pip install azure-ai-projects azure-identity openai</code>).</li>
+<li>Connect to your <strong>project endpoint</strong> and sign in (Entra ID).</li>
+<li>Get a chat client.</li>
+<li>Send messages: one <strong>system</strong> message + the <strong>user</strong> message.</li>
+<li>Print the reply. Add the reply to the message list so the bot remembers the chat.</li>
+</ol>
+<pre>from azure.identity import DefaultAzureCredential
+from azure.ai.projects import AIProjectClient
+
+# 1. Connect to the Foundry project (endpoint is copied from the portal)
+project = AIProjectClient(
+    endpoint="https://&lt;your-resource&gt;.services.ai.azure.com/api/projects/&lt;your-project&gt;",
+    credential=DefaultAzureCredential(),   # sign in with Entra ID, no key in code
+)
+
+# 2. Get a chat client for your deployed model
+client = project.get_openai_client()
+
+# 3. Keep the chat history in a list
+messages = [{"role": "system", "content": "You are a friendly school helper. Answer in simple English."}]
+
+while True:
+    question = input("You: ")
+    if question == "quit":
+        break
+    messages.append({"role": "user", "content": question})
+
+    # 4. Send it to the model by its DEPLOYMENT name
+    response = client.chat.completions.create(
+        model="my-gpt-deployment",
+        messages=messages,
+        temperature=0.2,
+        max_tokens=300,
+    )
+    answer = response.choices[0].message.content
+    print("Bot:", answer)
+
+    # 5. Remember the answer so the next question has context
+    messages.append({"role": "assistant", "content": answer})</pre>
+<p class="muted">Package and method names change between SDK versions. Learn the <em>steps</em>, and use the "View code" button in the portal or the Learn labs for the exact lines.</p>
+<div class="box"><strong>Three roles to remember:</strong> <code>system</code> = rules, <code>user</code> = the person, <code>assistant</code> = the model's earlier replies.</div>
+
+<h2 id="agents">9. Agents in Foundry</h2>
+<p>An <strong>agent</strong> = <strong>model + instructions + tools</strong>. It can decide to use a tool, read the result and continue until the job is done.</p>
+<ul>
+<li><strong>Instructions</strong>: like a system prompt. <em>"You are an IT helpdesk agent. Use the FAQ file. Create a ticket if you can't fix it."</em></li>
+<li><strong>Tools</strong> (examples):
+<ul>
+<li><strong>File search / knowledge</strong>: search your uploaded files (RAG)</li>
+<li><strong>Code interpreter</strong>: run Python to do maths, make charts, read CSV files</li>
+<li><strong>Functions / APIs</strong>: call your own code (for example, "create ticket")</li>
+<li><strong>Web search</strong> and others</li>
+</ul></li>
+<li><strong>Conversation (thread)</strong>: the chat history of one user with the agent.</li>
+</ul>
+<h3>Steps in the portal (single agent)</h3>
+<ol>
+<li>Go to <strong>Agents</strong> → create a new agent.</li>
+<li>Pick the deployed model, write the instructions, add tools (for example, upload a PDF for file search).</li>
+<li>Test it in the <strong>agents playground</strong>. Check it uses the tool and answers from the file.</li>
+</ol>
+<h3>Small client app for an agent</h3>
+<p>Same idea as section 8: connect to the project → find the agent → start a conversation → send the user message → read the agent's reply. The app is "lightweight" because the agent's brain, instructions and tools live in Foundry, not in your code.</p>
+<p class="example"><b>Example:</b> a chatbot <em>talks</em>. An agent <em>talks and does</em>. "What's the leave policy?" = chatbot. "Apply 2 days' leave for me from Monday" = agent (it uses a tool).</p>
+
+<h2 id="textspeech">10. Text and speech apps in Foundry</h2>
+<ul>
+<li><strong>Text analysis app</strong>: use <strong>Azure Language</strong> (in Foundry Tools) for sentiment, key phrases, entities, PII and summaries. Or ask an LLM with a good prompt. Your app sends text → gets back labels and scores.</li>
+<li><strong>Spoken prompts with a multimodal model</strong>: a model that accepts <em>audio</em> can listen to the user's voice question and answer it directly, without a separate speech-to-text step.</li>
+<li><strong>Azure Speech in Foundry Tools</strong>: speech to text, text to speech (pick a voice), speech translation. Build: microphone → text → your logic → spoken reply.</li>
+</ul>
+<p class="example"><b>Example:</b> a railway enquiry bot: user speaks "When does the Lucknow Mail leave?" → speech to text → find the answer → text to speech reads the time aloud.</p>
+
+<h2 id="vision">11. Vision and image generation in Foundry</h2>
+<ul>
+<li><strong>Images in prompts</strong>: send a photo + a question to a multimodal model. <em>"What's wrong with this bike in the photo?"</em> or <em>"Read the total from this bill."</em></li>
+<li><strong>Create new images</strong>: deploy an <strong>image-generation model</strong>, send a text prompt, get an image back. Content filters block unsafe images.</li>
+<li><strong>Vision app</strong>: your app uploads an image (or its URL) to the model or vision service and shows the result (caption, tags, text found, objects).</li>
+</ul>
+
+<h2 id="cu">12. Information extraction with Content Understanding</h2>
+<p><strong>Azure Content Understanding</strong> (in Foundry Tools) pulls <strong>structured data</strong> (fixed fields) out of messy content:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Input</th><th>What it can pull out</th></tr></thead>
+<tbody>
+<tr><td>Documents and forms (PDF, scans)</td><td>Invoice number, date, total, line items, names, addresses</td></tr>
+<tr><td>Images</td><td>Text and details from photos (for example, a receipt or ID card)</td></tr>
+<tr><td>Audio</td><td>Transcript, summary, speaker, topics, sentiment of a call</td></tr>
+<tr><td>Video</td><td>Scenes, transcript, key moments, summary of a meeting or training video</td></tr>
+</tbody></table></div>
+<h3>How it works</h3>
+<ol>
+<li>Pick or create an <strong>analyzer</strong>: you define the <strong>fields</strong> you want (this list is the <strong>schema</strong>), for example <code>InvoiceNumber</code>, <code>Total</code>, <code>DueDate</code>.</li>
+<li>Test it in the portal with a sample file.</li>
+<li>Your app sends a file to the analyzer → gets back <strong>JSON</strong> with the fields (and confidence scores).</li>
+<li>Save the JSON in your database or show it in your app.</li>
+</ol>
+<p class="example"><b>Example:</b> an accounts team gets 500 bills a month. Instead of typing each one, the app sends every PDF to Content Understanding and gets bill number, GSTIN, date and total as JSON. A person only checks the low-confidence ones.</p>
+<div class="box"><strong>Exam hint:</strong> if the question says "extract fields from invoices / forms / receipts" or "get key moments from video / calls", the answer is <strong>Content Understanding</strong>.</div>
+
+<h2 id="cheat">13. Cheat sheet: "if the question says X, answer Y"</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Question says…</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>Same quality for all groups of people / bias</td><td>Fairness</td></tr>
+<tr><td>Works for people with disabilities / all languages</td><td>Inclusiveness</td></tr>
+<tr><td>Explain how the AI made the decision / tell users it's AI</td><td>Transparency</td></tr>
+<tr><td>Who is responsible / human oversight / governance</td><td>Accountability</td></tr>
+<tr><td>Protect personal data</td><td>Privacy and security</td></tr>
+<tr><td>Test well, fail safely, consistent results</td><td>Reliability and safety</td></tr>
+<tr><td>Answers must be factual and the same each time</td><td>Low temperature</td></tr>
+<tr><td>Creative, varied writing</td><td>Higher temperature</td></tr>
+<tr><td>Answers too long / costing too much</td><td>Lower max tokens</td></tr>
+<tr><td>Set the bot's role and rules</td><td>System prompt</td></tr>
+<tr><td>Big steady traffic, predictable speed</td><td>Provisioned throughput deployment</td></tr>
+<tr><td>Thousands of non-urgent requests, lower cost</td><td>Batch deployment</td></tr>
+<tr><td>AI must take actions / use tools / multi-step job</td><td>Agent</td></tr>
+<tr><td>Agent must answer from our PDFs</td><td>File search / knowledge tool (RAG)</td></tr>
+<tr><td>Agent must calculate or analyse a CSV</td><td>Code interpreter tool</td></tr>
+<tr><td>Positive or negative review</td><td>Sentiment analysis</td></tr>
+<tr><td>Find people, places, dates in text</td><td>Entity detection (NER)</td></tr>
+<tr><td>Main topics of a text</td><td>Key phrase (keyword) extraction</td></tr>
+<tr><td>Make long text short</td><td>Summarization</td></tr>
+<tr><td>Audio → text</td><td>Speech recognition (speech to text)</td></tr>
+<tr><td>Text → spoken voice</td><td>Speech synthesis (text to speech)</td></tr>
+<tr><td>Read text in an image</td><td>OCR</td></tr>
+<tr><td>Where are objects in the image</td><td>Object detection</td></tr>
+<tr><td>Make a new picture from words</td><td>Image-generation model</td></tr>
+<tr><td>Ask questions about a photo or voice note</td><td>Multimodal model</td></tr>
+<tr><td>Fields from invoices / forms / calls / videos</td><td>Content Understanding</td></tr>
+<tr><td>Safer than an API key in code</td><td>Microsoft Entra ID (DefaultAzureCredential)</td></tr>
+<tr><td>Try a model without writing code</td><td>Foundry portal playground</td></tr>
+<tr><td>Compare and choose models</td><td>Model catalog (and benchmarks)</td></tr>
+<tr><td>Block harmful content</td><td>Content filters / guardrails</td></tr>
+</tbody></table></div>
+
+<h2 id="quiz">14. Practice quiz</h2>
+<p class="muted">Answer in your head first, then tap.</p>
+<details><summary>1. A hiring AI picks fewer women than men with the same skills. Which principle is broken?</summary><p>Fairness.</p></details>
+<details><summary>2. An app reads text out loud for blind users. Which principle does this support?</summary><p>Inclusiveness. (The feature itself is speech synthesis / text to speech.)</p></details>
+<details><summary>3. A bank's chatbot must give the same correct answer every time. Temperature high or low?</summary><p>Low.</p></details>
+<details><summary>4. You want the bot to always answer as "a polite railway helper in simple English". Where do you write this?</summary><p>In the system prompt (system message), or the agent's instructions.</p></details>
+<details><summary>5. A shop wants to know if 5,000 reviews are happy or angry. Which technique?</summary><p>Sentiment analysis.</p></details>
+<details><summary>6. From "Priya flew to Mumbai on 3 March", find the person, city and date. Which technique?</summary><p>Entity detection (named entity recognition).</p></details>
+<details><summary>7. Turn a recorded meeting into written notes. Which speech feature?</summary><p>Speech recognition (speech to text). Then summarization for short notes.</p></details>
+<details><summary>8. The AI must check stock, place an order and email the customer. Chat model or agent?</summary><p>Agent, because it has to take actions with tools.</p></details>
+<details><summary>9. An agent must answer only from the company's HR policy PDF. Which tool?</summary><p>File search / knowledge tool (grounding / RAG).</p></details>
+<details><summary>10. Pull invoice number, date and total from thousands of PDF bills. Which service?</summary><p>Azure Content Understanding (in Foundry Tools).</p></details>
+<details><summary>11. You must summarise 1 lakh old tickets this weekend, as cheap as possible. Which deployment type?</summary><p>Batch.</p></details>
+<details><summary>12. In code, what do you put in <code>model=</code>: the model's name or your deployment's name?</summary><p>Your <strong>deployment</strong> name.</p></details>
+<details><summary>13. You don't want an API key in your code. What do you use?</summary><p>Microsoft Entra ID sign-in, for example <code>DefaultAzureCredential</code>.</p></details>
+<details><summary>14. A user sends a photo of a damaged car and asks "what's broken?". What kind of model?</summary><p>A multimodal model (understands images + text).</p></details>
+<details><summary>15. What are the three message roles in a chat request?</summary><p>system, user, assistant.</p></details>
+<details><summary>16. Users must know they're talking to an AI, not a person. Which principle?</summary><p>Transparency.</p></details>
+<details><summary>17. A company sets up a review board that signs off every AI system. Which principle?</summary><p>Accountability.</p></details>
+<details><summary>18. You just finished a lab. How do you stop Azure from charging you?</summary><p>Delete the resource group you used (it deletes everything inside).</p></details>
+
+<h2 id="links">15. Official links</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-ai-fundamentals/">Certification page</a>: schedule the exam, renewal info, training</li>
+<li><a href="https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/ai-901">AI-901 study guide</a>: the official list of topics</li>
+<li><a href="https://learn.microsoft.com/en-us/credentials/certifications/exams/AI-901#two-ways-to-prepare">Free training (Microsoft Learn)</a></li>
+<li><a href="http://aka.ms/AI901-PA">Free practice assessment</a></li>
+<li><a href="https://aka.ms/examdemo">Exam sandbox</a>: see what the exam screen looks like</li>
+<li>YouTube searches: "AI-901 study cram John Savill", "AI-901 full course"</li>
+</ul>
+<p class="muted">After you pass: share the certificate with your manager and HR, add it to LinkedIn and Naukri. Next level later: AI-102 (Azure AI Engineer).</p>
+</body>
+</html>
