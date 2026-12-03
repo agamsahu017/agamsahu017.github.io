@@ -267,8 +267,8 @@
     [`Flexible timings (evenings / weekends)`, `लचीला समय (शाम / वीकेंड)`],
     [`Mock interviews with real feedback`, `असली फ़ीडबैक के साथ मॉक इंटरव्यू`],
     [`Resume &amp; GitHub review`, `रिज़्यूमे और GitHub रिव्यू`],
-    [`<span class="launch">🎉 Launch offer</span><s>₹799</s> <b>₹249</b> / hour · first 20-min call free`,
-     `<span class="launch">🎉 लॉन्च ऑफ़र</span><s>₹799</s> <b>₹249</b> / घंटा · पहली 20 मिनट की कॉल फ़्री`],
+    [`<span class="launch">🎉 Launch offer</span><s>₹799</s> <b>₹499</b> / hour · first 20-min call free`,
+     `<span class="launch">🎉 लॉन्च ऑफ़र</span><s>₹799</s> <b>₹499</b> / घंटा · पहली 20 मिनट की कॉल फ़्री`],
     [`Book a Free Call`, `फ़्री कॉल बुक करें`],
     [`Reserve My Seat`, `मेरी सीट रिज़र्व करें`],
     [`🏫 Colleges &amp; institutes: we also run 1–2 day workshops on <b>Full Stack + AI</b>. <a href="https://wa.me/919235266579?text=Hi%20Kodivo%2C%20I%27d%20like%20to%20discuss%20a%20workshop%20for%20our%20college." target="_blank" rel="noopener">Get in touch</a>.`,
@@ -538,7 +538,7 @@
     ["Best free AI tools for study and work", "पढ़ाई और काम के लिए बेहतरीन फ़्री AI टूल्स"],
     ["Automate daily tasks: notes, emails, reports", "रोज़ के काम ऑटोमेट करें: नोट्स, ईमेल, रिपोर्ट"],
     ["Build a mini AI project, live", "लाइव एक छोटा AI प्रोजेक्ट बनाएँ"],
-    ["📅 <b>Sunday, 15 November · 1–2 PM IST</b> · Online on Google Meet. The joining link is shared on WhatsApp after you register.", "📅 <b>रविवार, 15 नवंबर · दोपहर 1–2 बजे</b> · Google Meet पर ऑनलाइन। रजिस्ट्रेशन के बाद जुड़ने का लिंक WhatsApp पर भेजा जाता है।"],
+    ["📅 <b>Next date will be shared on WhatsApp</b> · Online on Google Meet. Register now and you will get the date and joining link on WhatsApp.", "📅 <b>अगली तारीख़ WhatsApp पर बताई जाएगी</b> · Google Meet पर ऑनलाइन। अभी रजिस्टर करें, तारीख़ और जुड़ने का लिंक WhatsApp पर मिलेगा।"],
   ]);
 
   const keyOf = (el) =>
