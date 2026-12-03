@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kodivo Quote &amp; Invoice Maker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--blue:#1d4ed8;--blue2:#4f46e5;--orange:#f97316;--ink:#0f172a;--muted:#475569;--line:#e2e8f0;--soft:#eef3fe}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Poppins,"Segoe UI",sans-serif;color:var(--ink);background:#eef2f7}
+  .panel{max-width:1100px;margin:0 auto;padding:20px 16px}
+  h1{font-size:22px;margin:0 0 4px}
+  .help{color:var(--muted);font-size:14px;margin:0 0 16px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+  input,select,textarea{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;min-width:0}
+  textarea{min-height:70px}
+  fieldset{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;margin:0 0 14px;min-width:0}
+  legend{font-weight:700;padding:0 6px}
+  .btns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+  button{font:inherit;font-weight:600;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;background:var(--blue);color:#fff}
+  button.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue)}
+  button.chip{background:var(--soft);color:var(--blue);padding:6px 10px;font-size:13px;font-weight:500}
+  button.x{background:#fee2e2;color:#991b1b;padding:6px 10px}
+  .items{display:grid;gap:8px}
+  .item{display:grid;grid-template-columns:1fr 70px 110px auto;gap:8px;align-items:center}
+  .note{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 14px}
+  .preview{display:flex;justify-content:center;padding:10px 0 40px;overflow-x:auto}
+
+  /* A4 document */
+  .doc{width:210mm;min-height:297mm;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:16mm 16mm 14mm;font-size:10.5pt;line-height:1.45;position:relative;color:var(--ink)}
+  .doc header{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2.5px solid var(--blue);padding-bottom:10px}
+  .brand{display:flex;gap:10px;align-items:center}
+  .brand b{font-size:20pt;color:var(--blue);line-height:1}
+  .brand small{display:block;color:var(--muted);font-size:8.5pt;margin-top:3px}
+  .from{text-align:right;font-size:8.5pt;color:var(--muted);max-width:75mm}
+  .title{display:flex;justify-content:space-between;align-items:flex-end;margin:14px 0 10px}
+  .title h2{margin:0;font-size:17pt;letter-spacing:.06em}
+  .meta{font-size:9.5pt;text-align:right}
+  .parties{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+  .box{background:var(--soft);border-radius:8px;padding:8px 10px;font-size:9.5pt}
+  .box .k{font-size:8pt;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.05em}
+  table.t{width:100%;border-collapse:collapse;font-size:9.5pt}
+  table.t th{background:var(--blue);color:#fff;text-align:left;padding:6px 8px;font-weight:600}
+  table.t td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.t .r{text-align:right;white-space:nowrap}
+  .totals{display:flex;justify-content:space-between;gap:16px;margin-top:10px}
+  .words{font-size:9pt;color:var(--muted);max-width:95mm}
+  .sum{min-width:72mm;font-size:9.5pt}
+  .sum div{display:flex;justify-content:space-between;padding:3px 0}
+  .sum .grand{border-top:2px solid var(--ink);margin-top:4px;padding-top:6px;font-weight:800;font-size:12pt}
+  .sum .due{color:var(--blue);font-weight:700}
+  .pay{display:grid;grid-template-columns:1fr auto;gap:14px;margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;align-items:center}
+  .pay h3,.terms h3{margin:0 0 4px;font-size:10pt;color:var(--blue)}
+  .pay .qr{text-align:center;font-size:8pt;color:var(--muted)}
+  .pay .qr img,.pay .qr canvas{width:30mm!important;height:30mm!important}
+  .terms{margin-top:12px;font-size:8.8pt}
+  .terms ul{margin:0;padding-left:16px}
+  .sign{display:flex;justify-content:flex-end;margin-top:22px}
+  .sign div{border-top:1px solid var(--ink);padding-top:4px;min-width:55mm;text-align:center;font-size:9pt}
+  .foot{position:absolute;left:16mm;right:16mm;bottom:9mm;text-align:center;font-size:7.8pt;color:var(--muted);border-top:1px dashed var(--line);padding-top:5px}
+  .stamp{position:absolute;top:72mm;right:22mm;border:3px solid #16a34a;color:#16a34a;font-weight:800;font-size:22pt;padding:2px 14px;border-radius:8px;transform:rotate(-12deg);opacity:.75;letter-spacing:.1em}
+  @media (max-width:700px){.item{grid-template-columns:1fr 60px 90px auto}}
+  @page{size:A4;margin:0}
+  @media print{
+    body{background:#fff}
+    .panel>*:not(.preview){display:none!important}
+    .panel{padding:0;max-width:none}
+    .preview{padding:0;display:block}
+    .doc{box-shadow:none;margin:0}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="panel">
+  <h1>Quote &amp; Invoice Maker</h1>
+  <p class="help">Fill the form, check the preview below, then press <b>Save as PDF</b> (choose "Save as PDF" in the print window) and send it on WhatsApp. Your UPI ID and business details are remembered in this browser.</p>
+
+  <fieldset><legend>Document</legend>
+    <div class="grid">
+      <div><label>Type</label><select id="type"><option>Quotation</option><option>Invoice</option><option>Receipt</option></select></div>
+      <div><label>Number</label><input id="num"></div>
+      <div><label>Date</label><input id="date" type="date"></div>
+      <div><label id="untilLabel">Valid till</label><input id="until" type="date"></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Client</legend>
+    <div class="grid">
+      <div><label>Name</label><input id="cName" placeholder="Dr. Sharma"></div>
+      <div><label>Business</label><input id="cBiz" placeholder="Sharma Dental Clinic"></div>
+      <div><label>Phone</label><input id="cPhone" placeholder="98765 43210"></div>
+      <div><label>Address / city</label><input id="cAddr" placeholder="Gomti Nagar, Lucknow"></div>
+      <div><label>Client GSTIN (optional)</label><input id="cGst"></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Items</legend>
+    <div class="btns" id="presets"></div>
+    <div class="items" id="items"></div>
+    <div class="btns"><button class="ghost" id="addItem" type="button">+ Add item</button></div>
+    <div class="grid">
+      <div><label>Discount</label><input id="disc" type="number" min="0" step="1" value="0"></div>
+      <div><label>Discount type</label><select id="discType"><option value="rs">₹ amount</option><option value="pct">% of subtotal</option></select></div>
+      <div><label>GST % (only if you are GST registered)</label><input id="gst" type="number" min="0" max="28" step="1" value="0"></div>
+      <div><label>Already paid (₹)</label><input id="paid" type="number" min="0" step="1" value="0"></div>
+    </div>
+  </fieldset>
+
+  <fieldset><legend>Payment &amp; terms</legend>
+    <div class="grid">
+      <div><label>UPI ID</label><input id="upi" placeholder="yourname@okhdfcbank"></div>
+      <div><label>Name on UPI</label><input id="upiName" value="Agam Sahu"></div>
+      <div><label>QR amount</label><select id="qrMode"><option value="advance">Advance (50%)</option><option value="due">Full balance due</option><option value="none">No amount (client types it)</option></select></div>
+      <div><label>Your GSTIN (optional)</label><input id="myGst"></div>
+      <div><label>Your email</label><input id="myEmail" value="agamsahu015@gmail.com"></div>
+    </div>
+    <div style="margin-top:10px"><label>Terms (one per line)</label><textarea id="terms"></textarea></div>
+    <div style="margin-top:10px"><label>Note to client (optional)</label><input id="noteTxt" placeholder="Thank you for choosing Kodivo!"></div>
+  </fieldset>
+
+  <div class="note" id="warn" hidden></div>
+  <div class="btns">
+    <button id="printBtn" type="button">🖨️ Save as PDF</button>
+    <button class="ghost" id="nextBtn" type="button">➕ New document (next number)</button>
+  </div>
+
+  <div class="preview"><div class="doc" id="doc"></div></div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const ls = { get(k, d) { try { const v = localStorage.getItem("kinv-" + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+               set(k, v) { try { localStorage.setItem("kinv-" + k, JSON.stringify(v)); } catch {} } };
+  const rupee = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+  const LOGO = '<svg width="40" height="40" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#4f46e5"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#kg)"/><path d="M21 16v32" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M44 18 30 32l14 14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 9l1.9 4.6 4.6 1.9-4.6 1.9L50 22l-1.9-4.6-4.6-1.9 4.6-1.9z" fill="#f97316"/></svg>';
+  const FROM = "Plot No. 33, Vigyan Khand, Chota Bharwara, Chinhat, Lucknow, Uttar Pradesh 226010";
+  const UDYAM = "UDYAM-UP-50-0317120";
+
+  // Rate card (after 25% off)
+  const PRESETS = [
+    ["Starter website (1 page, mobile-friendly, WhatsApp button, basic SEO)", 5999],
+    ["Growth website (multi-page, SEO, enquiry forms, Google Business setup)", 17999],
+    ["Website AI chatbot (24×7, Hindi + English, lead capture)", 11999],
+    ["Online store (catalogue, UPI/card payments, orders, admin panel)", 29999],
+    ["Landing page", 4499],
+    ["Google Business Profile setup", 1499],
+    ["WhatsApp Business setup", 1499],
+    ["Social media management (1 month)", 5999],
+    ["Care plan: hosting, updates and support (1 month)", 1499],
+    ["Care + AI plan (1 month)", 2999],
+    ["Final-year project mentoring (per team)", 4999],
+    ["Winter / Summer training: Full Stack + AI (per student)", 3999],
+    ["AI for school students: 8 sessions", 2999],
+  ];
+  const DEFAULT_TERMS = {
+    Quotation: "Prices are fixed for the work listed above. Extra work is quoted separately.\n50% advance to start the work, balance before the website goes live.\nDelivery timeline starts after the advance and all content (logo, photos, text) are received.\nDomain and hosting are paid by the client unless listed above.\n2 rounds of changes are included.",
+    Invoice: "Please pay the balance within 7 days.\nPayment by UPI or bank transfer only. Please share the payment screenshot on WhatsApp.\nThe website and source files are handed over after full payment.",
+    Receipt: "Payment received with thanks.\nThis receipt is computer generated and needs no signature.",
+  };
+
+  const today = () => new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
+  const addDays = (d, n) => new Date(Date.parse(d) + n * 86400000).toISOString().slice(0, 10);
+  const nice = (d) => d ? new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
+  const fy = (d) => { const [y, m] = d.split("-").map(Number); const s = m >= 4 ? y : y - 1; return `${s}-${String((s + 1) % 100).padStart(2, "0")}`; };
+  const PREFIX = { Quotation: "QT", Invoice: "INV", Receipt: "RC" };
+  function suggestNumber(type, date) {
+    const counters = ls.get("counters", {});
+    const key = PREFIX[type] + fy(date);
+    return `KOD/${PREFIX[type]}/${fy(date)}/${String((counters[key] || 0) + 1).padStart(3, "0")}`;
+  }
+
+  // Indian amount in words
+  function words(n) {
+    n = Math.round(n);
+    if (n === 0) return "Zero";
+    const a = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+    const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+    const two = (x) => x < 20 ? a[x] : b[Math.floor(x / 10)] + (x % 10 ? " " + a[x % 10] : "");
+    const three = (x) => (x >= 100 ? a[Math.floor(x / 100)] + " Hundred" + (x % 100 ? " " : "") : "") + (x % 100 ? two(x % 100) : "");
+    const parts = [];
+    const crore = Math.floor(n / 1e7), lakh = Math.floor(n / 1e5) % 100, thou = Math.floor(n / 1e3) % 100, rest = n % 1000;
+    if (crore) parts.push(three(crore) + " Crore");
+    if (lakh) parts.push(two(lakh) + " Lakh");
+    if (thou) parts.push(two(thou) + " Thousand");
+    if (rest) parts.push(three(rest));
+    return parts.join(" ");
+  }
+
+  // ---- items ----
+  let items = [];
+  function renderItems() {
+    $("items").innerHTML = items.map((it, i) => `
+      <div class="item">
+        <input data-i="${i}" data-k="desc" value="${esc(it.desc)}" placeholder="Description">
+        <input data-i="${i}" data-k="qty" type="number" min="1" step="1" value="${it.qty}" title="Qty">
+        <input data-i="${i}" data-k="rate" type="number" min="0" step="1" value="${it.rate}" title="Rate (₹)">
+        <button class="x" data-del="${i}" type="button" title="Remove">✕</button>
+      </div>`).join("") || '<p class="help" style="margin:0">No items yet. Tap a service above or "+ Add item".</p>';
+  }
+  $("items").addEventListener("input", (e) => {
+    const t = e.target; if (!t.dataset.k) return;
+    items[+t.dataset.i][t.dataset.k] = t.dataset.k === "desc" ? t.value : Number(t.value) || 0;
+    render();
+  });
+  $("items").addEventListener("click", (e) => {
+    const d = e.target.dataset.del; if (d === undefined) return;
+    items.splice(+d, 1); renderItems(); render();
+  });
+  $("presets").innerHTML = PRESETS.map((p, i) => `<button class="chip" type="button" data-p="${i}">${esc(p[0].split(" (")[0])} · ${rupee(p[1])}</button>`).join("");
+  $("presets").addEventListener("click", (e) => {
+    const p = e.target.dataset.p; if (p === undefined) return;
+    items.push({ desc: PRESETS[p][0], qty: 1, rate: PRESETS[p][1] }); renderItems(); render();
+  });
+  $("addItem").addEventListener("click", () => { items.push({ desc: "", qty: 1, rate: 0 }); renderItems(); });
+
+  // ---- totals + preview ----
+  function calc() {
+    const sub = items.reduce((s, it) => s + (it.qty || 0) * (it.rate || 0), 0);
+    const dv = Number($("disc").value) || 0;
+    const disc = Math.min(sub, $("discType").value === "pct" ? sub * dv / 100 : dv);
+    const taxable = sub - disc;
+    const gstPct = Number($("gst").value) || 0;
+    const gst = Math.round(taxable * gstPct / 100);
+    const total = Math.round(taxable + gst);
+    const paid = Math.min(total, Number($("paid").value) || 0);
+    return { sub, disc, gstPct, gst, total, paid, due: total - paid };
+  }
+
+  function render() {
+    const type = $("type").value, c = calc();
+    const isReceipt = type === "Receipt";
+    $("untilLabel").textContent = type === "Quotation" ? "Valid till" : type === "Invoice" ? "Due date" : "Payment date";
+    const upi = $("upi").value.trim(), upiName = $("upiName").value.trim() || "Kodivo";
+    const mode = $("qrMode").value;
+    const qrAmt = mode === "advance" ? Math.round(c.due / 2) : mode === "due" ? c.due : 0;
+    const warn = [];
+    if (c.gstPct > 0 && !$("myGst").value.trim()) warn.push("You added GST but no GSTIN. Charge GST only if Kodivo is registered under GST.");
+    if (!upi && !isReceipt) warn.push("Add your UPI ID so the QR code works.");
+    $("warn").hidden = !warn.length; $("warn").textContent = warn.join(" ");
+
+    const rows = items.filter((it) => it.desc || it.rate).map((it, i) => `<tr><td>${i + 1}</td><td>${esc(it.desc)}</td><td class="r">${it.qty}</td><td class="r">${rupee(it.rate)}</td><td class="r">${rupee(it.qty * it.rate)}</td></tr>`).join("")
+      || '<tr><td colspan="5" style="color:#94a3b8">Add items above</td></tr>';
+    const terms = $("terms").value.split("\n").map((s) => s.trim()).filter(Boolean);
+    const myGst = $("myGst").value.trim(), cGst = $("cGst").value.trim();
+    const payBlock = isReceipt ? "" : `
+      <div class="pay">
+        <div>
+          <h3>How to pay</h3>
+          <div>UPI: <b>${esc(upi || "—")}</b> (${esc(upiName)})</div>
+          ${qrAmt ? `<div>${mode === "advance" ? "Advance to start (50%)" : "Amount to pay"}: <b>${rupee(qrAmt)}</b></div>` : ""}
+          <div style="font-size:8.5pt;color:#475569;margin-top:3px">Scan the QR with any UPI app (GPay, PhonePe, Paytm). Please share the payment screenshot on WhatsApp: +91 92352 66579.</div>
+        </div>
+        <div class="qr"><div id="qr"></div>${upi ? "Scan to pay" : ""}</div>
+      </div>`;
+
+    $("doc").innerHTML = `
+      ${isReceipt && c.paid > 0 ? '<div class="stamp">PAID</div>' : ""}
+      <header>
+        <div class="brand">${LOGO}<div><b>Kodivo</b><small>AI-first software studio · Lucknow &amp; Delhi NCR</small></div></div>
+        <div class="from">${FROM}<br>+91 92352 66579 · ${esc($("myEmail").value)}<br>kodivo.in · Udyam: ${UDYAM}${myGst ? `<br>GSTIN: ${esc(myGst)}` : ""}</div>
+      </header>
+      <div class="title"><h2>${type.toUpperCase()}</h2>
+        <div class="meta"><b>No:</b> ${esc($("num").value)}<br><b>Date:</b> ${nice($("date").value)}${$("until").value ? `<br><b>${$("untilLabel").textContent}:</b> ${nice($("until").value)}` : ""}</div></div>
+      <div class="parties">
+        <div class="box"><div class="k">${type === "Quotation" ? "Prepared for" : isReceipt ? "Received from" : "Bill to"}</div>
+          <b>${esc($("cName").value || "Client name")}</b>${$("cBiz").value ? `<br>${esc($("cBiz").value)}` : ""}${$("cAddr").value ? `<br>${esc($("cAddr").value)}` : ""}${$("cPhone").value ? `<br>📞 ${esc($("cPhone").value)}` : ""}${cGst ? `<br>GSTIN: ${esc(cGst)}` : ""}</div>
+        <div class="box"><div class="k">${isReceipt ? "Amount received" : type === "Quotation" ? "Quoted total" : "Amount due"}</div>
+          <b style="font-size:16pt">${rupee(isReceipt ? c.paid : type === "Quotation" ? c.total : c.due)}</b></div>
+      </div>
+      <table class="t"><thead><tr><th style="width:8mm">#</th><th>Description</th><th class="r">Qty</th><th class="r">Rate</th><th class="r">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+      <div class="totals">
+        <div class="words"><b>Amount in words:</b> ${words(isReceipt ? c.paid : c.total)} Rupees only${$("noteTxt").value ? `<br><br>${esc($("noteTxt").value)}` : ""}</div>
+        <div class="sum">
+          <div><span>Subtotal</span><span>${rupee(c.sub)}</span></div>
+          ${c.disc ? `<div><span>Discount</span><span>− ${rupee(c.disc)}</span></div>` : ""}
+          ${c.gstPct ? `<div><span>GST ${c.gstPct}%</span><span>${rupee(c.gst)}</span></div>` : ""}
+          <div class="grand"><span>Total</span><span>${rupee(c.total)}</span></div>
+          ${c.paid ? `<div><span>Paid</span><span>− ${rupee(c.paid)}</span></div><div class="due"><span>Balance due</span><span>${rupee(c.due)}</span></div>` : ""}
+        </div>
+      </div>
+      ${payBlock}
+      ${terms.length ? `<div class="terms"><h3>Terms</h3><ul>${terms.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
+      <div class="sign"><div><b>For Kodivo</b><br><br>Agam Sahu, Founder</div></div>
+      <div class="foot">Thank you for your business · kodivo.in · +91 92352 66579</div>`;
+
+    if (upi && !isReceipt && window.QRCode) {
+      const url = `upi://pay?pa=${encodeURIComponent(upi)}&pn=${encodeURIComponent(upiName)}${qrAmt ? `&am=${qrAmt}.00` : ""}&cu=INR&tn=${encodeURIComponent($("num").value)}`;
+      new QRCode($("qr"), { text: url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+    }
+    ls.set("me", { upi, upiName: $("upiName").value, myGst, myEmail: $("myEmail").value });
+  }
+
+  // ---- wiring ----
+  function setType(type, keepNum) {
+    if (!keepNum) $("num").value = suggestNumber(type, $("date").value);
+    $("until").value = type === "Receipt" ? $("date").value : addDays($("date").value, type === "Quotation" ? 15 : 7);
+    $("terms").value = DEFAULT_TERMS[type];
+    $("qrMode").value = type === "Quotation" ? "advance" : "due";
+  }
+  const me = ls.get("me", {});
+  if (me.upi) $("upi").value = me.upi;
+  if (me.upiName) $("upiName").value = me.upiName;
+  if (me.myGst) $("myGst").value = me.myGst;
+  if (me.myEmail) $("myEmail").value = me.myEmail;
+  $("date").value = today();
+  setType("Quotation");
+  renderItems(); render();
+
+  $("type").addEventListener("change", () => { setType($("type").value); render(); });
+  $("date").addEventListener("change", () => { setType($("type").value); render(); });
+  document.querySelectorAll("fieldset input, fieldset select, fieldset textarea").forEach((el) => {
+    if (el.closest("#items")) return;
+    el.addEventListener("input", render); el.addEventListener("change", render);
+  });
+  $("printBtn").addEventListener("click", () => {
+    // remember the number so the next document gets the next one
+    const m = $("num").value.match(/^KOD\/(QT|INV|RC)\/(\d{4}-\d{2})\/(\d+)$/);
+    if (m) { const counters = ls.get("counters", {}); const key = m[1] + m[2]; counters[key] = Math.max(counters[key] || 0, Number(m[3])); ls.set("counters", counters); }
+    const old = document.title;
+    document.title = `${$("type").value} ${$("num").value.replace(/\//g, "-")} ${$("cBiz").value || $("cName").value}`.trim();
+    window.print();
+    setTimeout(() => (document.title = old), 500);
+  });
+  $("nextBtn").addEventListener("click", () => {
+    ["cName", "cBiz", "cPhone", "cAddr", "cGst", "noteTxt"].forEach((id) => ($(id).value = ""));
+    $("disc").value = 0; $("paid").value = 0; $("gst").value = 0;
+    items = []; renderItems(); setType($("type").value); render();
+  });
+})();
+</script>
+</body>
+</html>
