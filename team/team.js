@@ -1,0 +1,338 @@
+// Kodivo Team portal: login, attendance and daily updates.
+(function () {
+  const API = "https://kodivo-team.agamsahu017.workers.dev";
+  const TOKEN_KEY = "kodivo-team-token";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const store = {
+    get() { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } },
+    set(v) { try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch {} },
+  };
+  let token = store.get();
+  let me = null;
+  let people = [];
+
+  // ---------- theme ----------
+  const root = document.documentElement;
+  const themeBtn = $("themeToggle");
+  const applyTheme = (t) => { root.setAttribute("data-theme", t); themeBtn.textContent = t === "dark" ? "☀️" : "🌙"; };
+  let savedTheme = null;
+  try { savedTheme = localStorage.getItem("theme"); } catch {}
+  applyTheme(savedTheme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  themeBtn.addEventListener("click", () => {
+    const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("theme", next); } catch {}
+  });
+
+  // ---------- utils ----------
+  let toastTimer;
+  function toast(msg, isErr) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.className = "toast show" + (isErr ? " err" : "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (t.className = "toast"), 3200);
+  }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(API + path, {
+      method: opts.method || "GET",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) },
+      body: opts.body ? JSON.stringify(opts.body) : undefined,
+    });
+    if (opts.raw && res.ok) return res;
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 && token && path !== "/api/login") { logout(); throw new Error(data.error || "Please log in again."); }
+    if (!res.ok) throw new Error(data.error || "Something went wrong.");
+    return data;
+  }
+
+  // Run an async action from a form/button with a busy state and a toast.
+  async function act(btn, fn, okMsg) {
+    if (btn) btn.disabled = true;
+    try { await fn(); if (okMsg) toast(okMsg); }
+    catch (e) { toast(e.message, true); }
+    finally { if (btn) btn.disabled = false; }
+  }
+
+  const istNow = () => new Date(Date.now() + 5.5 * 3600000);
+  const thisMonth = () => istNow().toISOString().slice(0, 7);
+  const timeOf = (ts) => ts ? new Date(ts).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata" }) : "";
+  const hhmm = (ts) => ts ? new Date(ts).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" }) : "";
+  const hoursOf = (a, b) => a && b ? ((new Date(b) - new Date(a)) / 3600000).toFixed(1) : "";
+  const niceDate = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const LABEL = { present: "Present", half_day: "Half day", absent: "Absent", leave: "Leave", leave_requested: "Leave requested", holiday: "Holiday", sunday: "Sunday", none: "Not yet" };
+  const badge = (s) => `<span class="badge b-${esc(s)}">${esc(LABEL[s] || s)}</span>`;
+
+  function show(view) {
+    ["loginView", "setupView", "staffView", "adminView"].forEach((v) => $(v).classList.toggle("hidden", v !== view));
+    $("logoutBtn").classList.toggle("hidden", !me);
+    $("whoami").textContent = me ? `${me.name}${me.role === "admin" ? " · Admin" : ""}` : "";
+  }
+
+  function logout() {
+    token = null; me = null; store.set(null);
+    show("loginView");
+  }
+  $("logoutBtn").addEventListener("click", logout);
+
+  // ---------- month table (shared) ----------
+  function daysOfMonth(month) {
+    const [y, m] = month.split("-").map(Number);
+    const n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    return Array.from({ length: n }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`);
+  }
+
+  function renderMonth(data, summaryEl, tableEl, editable) {
+    const s = data.summary;
+    summaryEl.innerHTML = [
+      ["Present", s.present], ["Half day", s.half_day], ["Leave", s.leave], ["Absent", s.absent],
+      ["Working days", s.working_days], ["Hours", s.hours],
+    ].map(([k, v]) => `<div class="chip"><b>${v}</b>${k}</div>`).join("");
+    const att = Object.fromEntries(data.attendance.map((r) => [r.day, r]));
+    const upd = Object.fromEntries(data.updates.map((r) => [r.day, r]));
+    const today = istNow().toISOString().slice(0, 10);
+    const rows = daysOfMonth(data.month).filter((d) => d <= today || att[d]).reverse().map((d) => {
+      const a = att[d], u = upd[d];
+      const sunday = new Date(d + "T00:00:00Z").getUTCDay() === 0;
+      const status = a ? a.status : sunday ? "sunday" : d < today ? "absent" : "none";
+      const notes = [a?.note && `📝 ${a.note}`, a?.admin_note && `🛡️ ${a.admin_note}`].filter(Boolean).map(esc).join("<br>");
+      const work = u ? `${esc(u.did)}${u.plan ? `\n<b>Next:</b> ${esc(u.plan)}` : ""}${u.blockers ? `\n<span class="blocker"><b>Blocker:</b> ${esc(u.blockers)}</span>` : ""}${u.admin_comment ? `\n<b>💬 Agam:</b> ${esc(u.admin_comment)}` : ""}` : "";
+      const edit = editable ? `<td><button class="link-btn" data-edit="${d}">Edit</button></td>` : "";
+      return `<tr${d > today ? ' class="future"' : ""}><td>${niceDate(d)}${d > today ? '<div class="small muted">upcoming</div>' : ""}</td><td>${badge(status)}${notes ? `<div class="small muted">${notes}</div>` : ""}</td><td>${timeOf(a?.check_in)}</td><td>${timeOf(a?.check_out)}</td><td>${hoursOf(a?.check_in, a?.check_out)}</td><td class="upd">${work}</td>${edit}</tr>`;
+    });
+    tableEl.innerHTML = `<thead><tr><th>Date</th><th>Status</th><th>In</th><th>Out</th><th>Hours</th><th>Work done</th>${editable ? "<th></th>" : ""}</tr></thead><tbody>${rows.join("") || `<tr><td colspan="7" class="muted">No days yet.</td></tr>`}</tbody>`;
+    if (editable) {
+      tableEl.querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => {
+        const d = b.dataset.edit;
+        openEdit(data.user, d, att[d], loadAdminMonth);
+      }));
+    }
+  }
+
+  // ---------- staff ----------
+  async function loadStaff() {
+    const data = await api("/api/me");
+    const a = data.attendance, u = data.update;
+    $("todayLabel").textContent = niceDate(data.today);
+    const status = a ? a.status : "none";
+    $("todayStatus").innerHTML = `<div>Status: ${badge(status)}</div>
+      <div>Check in: <b>${timeOf(a?.check_in) || "—"}</b> · Check out: <b>${timeOf(a?.check_out) || "—"}</b>${a?.check_in && a?.check_out ? ` · ${hoursOf(a.check_in, a.check_out)} hrs` : ""}</div>`;
+    $("checkinBtn").disabled = !!a?.check_in;
+    $("checkoutBtn").disabled = !a?.check_in || !!a?.check_out;
+    const f = $("updateForm");
+    if (u) { f.did.value = u.did || ""; f.plan.value = u.plan || ""; f.blockers.value = u.blockers || ""; }
+    $("todayComment").classList.toggle("hidden", !u?.admin_comment);
+    $("todayComment").textContent = u?.admin_comment ? `💬 Agam: ${u.admin_comment}` : "";
+    await loadMyMonth();
+  }
+
+  async function loadMyMonth() {
+    const data = await api("/api/my?month=" + ($("myMonth").value || thisMonth()));
+    renderMonth(data, $("mySummary"), $("myTable"), false);
+  }
+
+  $("checkinBtn").addEventListener("click", (e) => act(e.currentTarget, async () => { await api("/api/checkin", { method: "POST", body: {} }); await loadStaff(); }, "Checked in. Have a good day!"));
+  $("checkoutBtn").addEventListener("click", (e) => act(e.currentTarget, async () => { await api("/api/checkout", { method: "POST", body: {} }); await loadStaff(); }, "Checked out. See you tomorrow!"));
+  $("updateForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    act(f.querySelector("button"), async () => {
+      await api("/api/update", { method: "POST", body: { did: f.did.value, plan: f.plan.value, blockers: f.blockers.value } });
+      await loadStaff();
+    }, "Update saved.");
+  });
+  $("leaveForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    act(f.querySelector("button"), async () => {
+      await api("/api/leave", { method: "POST", body: { day: f.day.value, reason: f.reason.value } });
+      f.reset(); await loadMyMonth();
+    }, "Leave request sent.");
+  });
+  $("pwForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    act(f.querySelector("button"), async () => {
+      await api("/api/password", { method: "POST", body: { current: f.current.value, password: f.password.value } });
+      f.reset();
+    }, "Password changed.");
+  });
+  $("myMonth").addEventListener("change", () => act(null, loadMyMonth));
+
+  // ---------- admin ----------
+  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
+    ["day", "month", "people"].forEach((k) => $("tab-" + k).classList.toggle("hidden", k !== t.dataset.tab));
+    if (t.dataset.tab === "month") act(null, loadAdminMonth);
+    if (t.dataset.tab === "people") act(null, loadPeople);
+  }));
+
+  async function loadAdminDay() {
+    const data = await api("/api/admin/day?day=" + ($("adminDay").value || ""));
+    $("adminDay").value = data.day;
+    $("dayLabel").textContent = niceDate(data.day);
+    const sunday = new Date(data.day + "T00:00:00Z").getUTCDay() === 0;
+
+    $("leaveRequests").innerHTML = data.leave_requests.map((r) => `
+      <div class="leave-req"><span>🗓️ <b>${esc(r.name)}</b> asked for leave on <b>${niceDate(r.day)}</b>: ${esc(r.note)}</span>
+      <span class="row-btns"><button class="btn btn-primary btn-sm" data-leave="${r.id}|${r.day}|leave">Approve</button>
+      <button class="btn btn-outline btn-sm" data-leave="${r.id}|${r.day}|clear">Reject</button></span></div>`).join("");
+    $("leaveRequests").querySelectorAll("[data-leave]").forEach((b) => b.addEventListener("click", () => {
+      const [id, day, status] = b.dataset.leave.split("|");
+      act(b, async () => { await api("/api/admin/attendance", { method: "PUT", body: { user_id: Number(id), day, status } }); await loadAdminDay(); },
+        status === "leave" ? "Leave approved." : "Leave rejected.");
+    }));
+
+    if (!data.people.length) {
+      $("dayCards").innerHTML = `<div class="panel muted">No team members yet. Add people in the 👥 People tab.</div>`;
+      return;
+    }
+    $("dayCards").innerHTML = data.people.map((p) => {
+      const status = p.status || (sunday ? "sunday" : data.day < data.today ? "absent" : "none");
+      return `<article class="panel person-card">
+        <div class="top"><div><h3>${esc(p.name)}</h3><div class="small muted">${esc(p.title || "")}</div></div>${badge(status)}</div>
+        <div class="times">In: <b>${timeOf(p.check_in) || "—"}</b> · Out: <b>${timeOf(p.check_out) || "—"}</b>${p.check_in && p.check_out ? ` · ${hoursOf(p.check_in, p.check_out)} hrs` : ""}
+          <button class="link-btn" data-edit="${p.id}">Edit</button></div>
+        ${p.note ? `<div class="small muted">📝 ${esc(p.note)}</div>` : ""}
+        ${p.admin_note ? `<div class="small muted">🛡️ ${esc(p.admin_note)}</div>` : ""}
+        ${p.did ? `<div class="text"><b>Did:</b> ${esc(p.did)}</div>${p.plan ? `<div class="text"><b>Next:</b> ${esc(p.plan)}</div>` : ""}${p.blockers ? `<div class="text blocker"><b>Blocker:</b> ${esc(p.blockers)}</div>` : ""}
+          <form class="cmt" data-cmt="${p.id}"><input name="comment" placeholder="Your comment / feedback" value="${esc(p.admin_comment || "")}" maxlength="1000" /><button class="btn btn-outline btn-sm" type="submit">Save</button></form>`
+          : `<div class="small muted">No update posted.</div>`}
+      </article>`;
+    }).join("");
+    $("dayCards").querySelectorAll("[data-edit]").forEach((b) => b.addEventListener("click", () => {
+      const p = data.people.find((x) => String(x.id) === b.dataset.edit);
+      openEdit({ id: p.id, name: p.name }, data.day, p.status ? p : null, loadAdminDay);
+    }));
+    $("dayCards").querySelectorAll("[data-cmt]").forEach((f) => f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      act(f.querySelector("button"), () => api("/api/admin/comment", { method: "POST", body: { user_id: Number(f.dataset.cmt), day: data.day, comment: f.comment.value } }), "Comment saved.");
+    }));
+  }
+  $("adminDay").addEventListener("change", () => act(null, loadAdminDay));
+
+  async function loadPeopleList() {
+    people = (await api("/api/admin/users")).users;
+    const staff = people.filter((p) => p.active && p.role === "staff");
+    const sel = $("monthUser"), keep = sel.value;
+    sel.innerHTML = staff.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join("") || `<option value="">No team members</option>`;
+    if (keep && staff.some((p) => String(p.id) === keep)) sel.value = keep;
+  }
+
+  async function loadAdminMonth() {
+    if (!people.length) await loadPeopleList();
+    const id = $("monthUser").value;
+    if (!id) { $("monthSummary").innerHTML = ""; $("monthTable").innerHTML = ""; return; }
+    const data = await api(`/api/admin/month?user=${id}&month=${$("adminMonth").value || thisMonth()}`);
+    renderMonth(data, $("monthSummary"), $("monthTable"), true);
+  }
+  $("monthUser").addEventListener("change", () => act(null, loadAdminMonth));
+  $("adminMonth").addEventListener("change", () => act(null, loadAdminMonth));
+  $("exportBtn").addEventListener("click", (e) => act(e.currentTarget, async () => {
+    const month = $("adminMonth").value || thisMonth();
+    const res = await api("/api/admin/export?month=" + month, { raw: true });
+    const url = URL.createObjectURL(await res.blob());
+    const a = Object.assign(document.createElement("a"), { href: url, download: `kodivo-attendance-${month}.csv` });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }));
+
+  async function loadPeople() {
+    await loadPeopleList();
+    $("peopleList").innerHTML = people.map((p) => `
+      <div class="person-row">
+        <div><b>${esc(p.name)}</b> ${p.role === "admin" ? '<span class="badge b-leave">Admin</span>' : ""} ${p.active ? "" : '<span class="badge b-absent">Inactive</span>'}
+          <div class="small muted">@${esc(p.username)}${p.title ? " · " + esc(p.title) : ""}</div></div>
+        <div class="row-btns">
+          <button class="btn btn-outline btn-sm" data-reset="${p.id}">Reset password</button>
+          ${p.id === me.id ? "" : `<button class="btn btn-outline btn-sm" data-active="${p.id}|${p.active ? 0 : 1}">${p.active ? "Deactivate" : "Activate"}</button>`}
+        </div>
+      </div>`).join("");
+    $("peopleList").querySelectorAll("[data-reset]").forEach((b) => b.addEventListener("click", () => {
+      const pw = prompt("New password for this person (8+ characters):");
+      if (!pw) return;
+      act(b, () => api("/api/admin/users/" + b.dataset.reset, { method: "PATCH", body: { password: pw } }), "Password reset. Share it with them on WhatsApp.");
+    }));
+    $("peopleList").querySelectorAll("[data-active]").forEach((b) => b.addEventListener("click", () => {
+      const [id, on] = b.dataset.active.split("|");
+      if (on === "0" && !confirm("Deactivate this person? They won't be able to log in. Their records are kept.")) return;
+      act(b, async () => { await api("/api/admin/users/" + id, { method: "PATCH", body: { active: on === "1" } }); await loadPeople(); }, "Saved.");
+    }));
+  }
+  $("addUserForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    act(f.querySelector("button"), async () => {
+      await api("/api/admin/users", { method: "POST", body: { name: f.name.value, title: f.title.value, username: f.username.value.trim().toLowerCase(), password: f.password.value, role: f.role.value } });
+      f.reset(); await loadPeople();
+    }, "Person added.");
+  });
+
+  // Edit dialog
+  let editCtx = null;
+  function openEdit(user, day, rec, reload) {
+    editCtx = { user, day, reload };
+    const f = $("editForm");
+    $("editTitle").textContent = `${user.name} · ${niceDate(day)}`;
+    f.status.value = rec?.status || "present";
+    f.check_in.value = hhmm(rec?.check_in);
+    f.check_out.value = hhmm(rec?.check_out);
+    f.admin_note.value = rec?.admin_note || "";
+    $("editDlg").showModal();
+  }
+  $("editCancel").addEventListener("click", () => $("editDlg").close());
+  $("editForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.currentTarget, ctx = editCtx;
+    act(f.querySelector("button[value=save]"), async () => {
+      await api("/api/admin/attendance", { method: "PUT", body: {
+        user_id: ctx.user.id, day: ctx.day, status: f.status.value,
+        check_in: f.check_in.value, check_out: f.check_out.value, admin_note: f.admin_note.value } });
+      $("editDlg").close();
+      await ctx.reload();
+    }, "Attendance saved.");
+  });
+
+  // ---------- login / setup ----------
+  $("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    act(f.querySelector("button"), async () => {
+      const data = await api("/api/login", { method: "POST", body: { username: f.username.value.trim().toLowerCase(), password: f.password.value } });
+      token = data.token; store.set(token);
+      f.reset();
+      await start();
+    });
+  });
+  $("setupForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    act(f.querySelector("button"), async () => {
+      await api("/api/setup", { method: "POST", body: { code: f.code.value.trim(), name: f.name.value, username: f.username.value.trim().toLowerCase(), password: f.password.value } });
+      history.replaceState(null, "", location.pathname);
+      f.reset(); show("loginView");
+    }, "Admin created. Now log in.");
+  });
+
+  async function start() {
+    if (!token) { show(new URLSearchParams(location.search).has("setup") ? "setupView" : "loginView"); return; }
+    try {
+      me = (await api("/api/me")).user;
+    } catch (e) {
+      if (!me) { show("loginView"); if (token) toast(e.message, true); }
+      return;
+    }
+    if (me.role === "admin") {
+      show("adminView");
+      $("adminMonth").value = thisMonth();
+      await loadAdminDay();
+    } else {
+      show("staffView");
+      $("myMonth").value = thisMonth();
+      await loadStaff();
+    }
+  }
+  start().catch((e) => toast(e.message, true));
+})();

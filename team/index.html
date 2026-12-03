@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kodivo Team</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="team.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="./" class="logo"><span class="logo-badge">K</span> Kodivo <span class="logo-sub">Team</span></a>
+      <div class="nav-actions">
+        <span id="whoami" class="who"></span>
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+        <button class="btn btn-outline btn-sm hidden" id="logoutBtn" type="button">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container team-main">
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Login -->
+    <section id="loginView" class="panel narrow-panel hidden">
+      <h1>Team login</h1>
+      <p class="muted">For Kodivo interns and team members.</p>
+      <form id="loginForm" class="stack">
+        <label>Username<input name="username" autocomplete="username" autocapitalize="none" required /></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required /></label>
+        <button class="btn btn-primary btn-block" type="submit">Log in</button>
+      </form>
+      <p class="muted small">Forgot your password? Ask Agam to reset it.</p>
+    </section>
+
+    <!-- First-time admin setup (team/?setup) -->
+    <section id="setupView" class="panel narrow-panel hidden">
+      <h1>Create admin account</h1>
+      <p class="muted">One-time setup. You need the setup code.</p>
+      <form id="setupForm" class="stack">
+        <label>Setup code<input name="code" autocomplete="off" required /></label>
+        <label>Your name<input name="name" required /></label>
+        <label>Username<input name="username" autocapitalize="none" pattern="[a-z0-9._\-]{3,30}" required /></label>
+        <label>Password (8+ characters)<input name="password" type="password" minlength="8" autocomplete="new-password" required /></label>
+        <button class="btn btn-primary btn-block" type="submit">Create admin</button>
+      </form>
+    </section>
+
+    <!-- Staff -->
+    <section id="staffView" class="hidden">
+      <div class="grid2">
+        <div class="panel">
+          <h2>Today <span id="todayLabel" class="muted small"></span></h2>
+          <div id="todayStatus" class="today-status"></div>
+          <div class="row-btns">
+            <button class="btn btn-primary" id="checkinBtn" type="button">✅ Check in</button>
+            <button class="btn btn-outline" id="checkoutBtn" type="button">👋 Check out</button>
+          </div>
+          <p class="muted small">Write today's update before you check out.</p>
+        </div>
+        <div class="panel">
+          <h2>Today's update</h2>
+          <form id="updateForm" class="stack">
+            <label>What did you do today?<textarea name="did" rows="3" maxlength="2000" required placeholder="e.g. Called 25 clinics, booked 2 meetings; built the login page"></textarea></label>
+            <label>Plan for tomorrow<textarea name="plan" rows="2" maxlength="2000"></textarea></label>
+            <label>Any blocker / help needed?<textarea name="blockers" rows="2" maxlength="2000"></textarea></label>
+            <button class="btn btn-primary" type="submit">Save update</button>
+          </form>
+          <p id="todayComment" class="comment hidden"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>My attendance</h2>
+          <input type="month" id="myMonth" />
+        </div>
+        <div id="mySummary" class="chips"></div>
+        <div class="table-wrap"><table class="tbl" id="myTable"></table></div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <h2>Request leave</h2>
+          <form id="leaveForm" class="stack">
+            <label>Date<input type="date" name="day" required /></label>
+            <label>Reason<input name="reason" maxlength="300" required /></label>
+            <button class="btn btn-outline" type="submit">Send request</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h2>Change password</h2>
+          <form id="pwForm" class="stack">
+            <label>Current password<input type="password" name="current" autocomplete="current-password" required /></label>
+            <label>New password (8+ characters)<input type="password" name="password" minlength="8" autocomplete="new-password" required /></label>
+            <button class="btn btn-outline" type="submit">Change password</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Admin -->
+    <section id="adminView" class="hidden">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="day" type="button">📅 Daily</button>
+        <button class="tab" data-tab="month" type="button">📊 Monthly</button>
+        <button class="tab" data-tab="people" type="button">👥 People</button>
+      </div>
+
+      <div id="tab-day" class="tab-body">
+        <div class="panel-head">
+          <h2>Team on <span id="dayLabel"></span></h2>
+          <input type="date" id="adminDay" />
+        </div>
+        <div id="leaveRequests"></div>
+        <div id="dayCards" class="cards"></div>
+      </div>
+
+      <div id="tab-month" class="tab-body hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Monthly report</h2>
+            <div class="row-btns">
+              <select id="monthUser"></select>
+              <input type="month" id="adminMonth" />
+              <button class="btn btn-outline btn-sm" id="exportBtn" type="button">⬇️ Excel (CSV)</button>
+            </div>
+          </div>
+          <div id="monthSummary" class="chips"></div>
+          <div class="table-wrap"><table class="tbl" id="monthTable"></table></div>
+        </div>
+      </div>
+
+      <div id="tab-people" class="tab-body hidden">
+        <div class="grid2">
+          <div class="panel">
+            <h2>Team members</h2>
+            <div id="peopleList"></div>
+          </div>
+          <div class="panel">
+            <h2>Add a person</h2>
+            <form id="addUserForm" class="stack">
+              <label>Full name<input name="name" required /></label>
+              <label>Role / title<input name="title" placeholder="e.g. MERN Intern, BDE Intern" /></label>
+              <label>Username<input name="username" autocapitalize="none" pattern="[a-z0-9._\-]{3,30}" placeholder="e.g. anshika" required /></label>
+              <label>Starting password (8+ characters)<input name="password" minlength="8" autocomplete="new-password" required /></label>
+              <label>Access<select name="role"><option value="staff">Intern / employee</option><option value="admin">Admin</option></select></label>
+              <button class="btn btn-primary" type="submit">Add person</button>
+            </form>
+            <p class="muted small">Share the username and password with them on WhatsApp. They can change the password after logging in.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit attendance dialog (admin) -->
+  <dialog id="editDlg" class="dlg">
+    <form id="editForm" class="stack" method="dialog">
+      <h3 id="editTitle">Edit attendance</h3>
+      <label>Status<select name="status">
+        <option value="present">Present</option><option value="half_day">Half day</option><option value="absent">Absent</option>
+        <option value="leave">Leave (approved)</option><option value="leave_requested">Leave requested</option><option value="holiday">Holiday</option>
+        <option value="clear">No record (clear)</option></select></label>
+      <div class="grid2 tight">
+        <label>Check in<input type="time" name="check_in" /></label>
+        <label>Check out<input type="time" name="check_out" /></label>
+      </div>
+      <label>Admin note<input name="admin_note" maxlength="300" /></label>
+      <div class="row-btns">
+        <button class="btn btn-primary" value="save" type="submit">Save</button>
+        <button class="btn btn-outline" value="cancel" type="button" id="editCancel">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="team.js"></script>
+</body>
+</html>
