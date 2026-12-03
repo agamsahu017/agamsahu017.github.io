@@ -108,7 +108,7 @@
     ["<b>Website forms:</b> when you fill the consultation or free session form, we save your name, mobile number, city and the details you choose to share in our database, only to contact you about your request. Ask us any time and we'll delete it.", "<b>वेबसाइट फ़ॉर्म:</b> जब आप सलाह या फ़्री सेशन का फ़ॉर्म भरते हैं, तो हम आपका नाम, मोबाइल नंबर, शहर और आपकी दी हुई जानकारी अपने डेटाबेस में सेव करते हैं, सिर्फ़ आपकी रिक्वेस्ट के बारे में आपसे संपर्क करने के लिए। आप कभी भी कहें, हम इसे हटा देंगे।"],
 
     // ---------- index.html ----------
-    [`Kodivo | AI-First Software Studio · Delhi NCR & Lucknow`, `Kodivo | AI-First सॉफ्टवेयर स्टूडियो · दिल्ली NCR और लखनऊ`],
+    ["Website & AI Chatbot Company in Lucknow & Delhi NCR | Kodivo","लखनऊ और दिल्ली NCR में वेबसाइट और AI चैटबॉट कंपनी | Kodivo"],
     [`🎉 Flat 25% off on all services. <a href="#services">See services</a>`,
      `🎉 सभी सर्विसेज़ पर सीधे 25% की छूट। <a href="#services">सर्विसेज़ देखें</a>`],
     [`🤖 AI-first software studio · Delhi NCR &amp; Lucknow`, `🤖 AI-first सॉफ्टवेयर स्टूडियो · दिल्ली NCR और लखनऊ`],
@@ -220,6 +220,9 @@
     [`1:1 mentoring, interview prep and weekend batches in React, Node.js, Next.js, SQL &amp; AI, taught by a working senior engineer.`,
      `React, Node.js, Next.js, SQL और AI में 1:1 मेंटरिंग, इंटरव्यू की तैयारी और वीकेंड बैच, एक वर्किंग सीनियर इंजीनियर से।`],
     [`Explore Academy →`, `अकादमी देखें →`],
+    [`Projects, training &amp; AI courses for students`, `स्टूडेंट्स के लिए प्रोजेक्ट, ट्रेनिंग और AI कोर्स`],
+    [`Final-year project mentoring, Winter &amp; Summer Training in Full Stack + AI for B.Tech, BCA and MCA, and AI courses for school students. Live online, from Lucknow.`,
+     `B.Tech, BCA और MCA के लिए फ़ाइनल ईयर प्रोजेक्ट मेंटरिंग, Full Stack + AI में विंटर और समर ट्रेनिंग, और स्कूल स्टूडेंट्स के लिए AI कोर्स। लाइव ऑनलाइन, लखनऊ से।`],
     [`FAQ`, `सवाल-जवाब`],
     [`Common questions`, `अक्सर पूछे जाने वाले सवाल`],
     [`What does "AI-first" mean for my business?`, `मेरे बिज़नेस के लिए "AI-first" का क्या मतलब है?`],
@@ -252,9 +255,10 @@
      `© <span id="year"></span> Kodivo · दिल्ली NCR और लखनऊ · <a href="privacy.html">प्राइवेसी</a>`],
 
     // ---------- academy.html ----------
-    [`Kodivo Academy | Projects, Summer Training &amp; AI Courses`, `Kodivo अकादमी | प्रोजेक्ट, समर ट्रेनिंग और AI कोर्स`],
+    ["Final-Year Projects & Winter Training in Lucknow | Kodivo","लखनऊ में फ़ाइनल ईयर प्रोजेक्ट और विंटर ट्रेनिंग | Kodivo"],
     [`🎓 Online · Students across India`, `🎓 ऑनलाइन · पूरे भारत के स्टूडेंट्स`],
-    [`Become a job-ready <span class="grad">Full Stack + AI</span> developer.`, `बनिए जॉब के लिए तैयार <span class="grad">Full Stack + AI</span> डेवलपर।`],
+    ["Final-year projects &amp; <span class=\"grad\">Full Stack + AI</span> training in Lucknow", "लखनऊ में फ़ाइनल ईयर प्रोजेक्ट और <span class=\"grad\">Full Stack + AI</span> ट्रेनिंग"],
+    ["Guided final-year projects, winter and summer training for B.Tech, BCA and MCA students, and AI courses for school students. Learn React, Node.js, SQL and AI from a working Senior Full Stack Engineer with 8+ years of experience. Real projects, not just theory.", "B.Tech, BCA और MCA स्टूडेंट्स के लिए गाइडेड फ़ाइनल ईयर प्रोजेक्ट, विंटर और समर ट्रेनिंग, और स्कूल स्टूडेंट्स के लिए AI कोर्स। 8+ साल के अनुभव वाले वर्किंग सीनियर फुल स्टैक इंजीनियर से React, Node.js, SQL और AI सीखिए। असली प्रोजेक्ट्स, सिर्फ़ थ्योरी नहीं।"],
     [`Learn React, Node.js, Next.js, SQL and AI from a working Senior Full Stack Engineer of the Kodivo team, with 8+ years of industry experience. Real projects, not just theory.`,
      `Kodivo टीम के वर्किंग सीनियर फुल स्टैक इंजीनियर (8+ साल का इंडस्ट्री अनुभव) से React, Node.js, Next.js, SQL और AI सीखिए। असली प्रोजेक्ट्स, सिर्फ़ थ्योरी नहीं।`],
     [`💬 Book a Free 20-min Call`, `💬 20 मिनट की फ़्री कॉल बुक करें`],
@@ -321,6 +325,18 @@
     ["Do I get a certificate?", "क्या सर्टिफ़िकेट मिलेगा?"],
     ["Yes. Summer training students get a completion certificate from Kodivo after they finish and present their project.", "हाँ। समर ट्रेनिंग स्टूडेंट्स को प्रोजेक्ट पूरा करके प्रेज़ेंट करने के बाद Kodivo से कम्प्लीशन सर्टिफ़िकेट मिलता है।"],
 
+    // Academy: winter training (Dec 2026)
+    ["Final-year project", "फ़ाइनल ईयर प्रोजेक्ट"],
+    ["Winter training", "विंटर ट्रेनिंग"],
+    ["AI for school students", "स्कूल स्टूडेंट्स के लिए AI"],
+    ["Bonus: final-year project ideas and how to pick your winter training","बोनस: फ़ाइनल ईयर प्रोजेक्ट आइडिया और अपनी विंटर ट्रेनिंग कैसे चुनें"],
+    ["Winter batch from 15 Dec","विंटर बैच 15 दिसंबर से"],
+    ["Winter &amp; Summer Training: Full Stack + AI","विंटर और समर ट्रेनिंग: Full Stack + AI"],
+    ["4–6 week live online training for B.Tech, BCA and MCA students, on evenings and weekends. Winter batch starts 15 December; summer batch runs in June–July. Build and deploy one real project.","B.Tech, BCA और MCA स्टूडेंट्स के लिए 4–6 हफ़्ते की लाइव ऑनलाइन ट्रेनिंग, शाम और वीकेंड पर। विंटर बैच 15 दिसंबर से शुरू; समर बैच जून–जुलाई में। एक असली प्रोजेक्ट बनाइए और डिप्लॉय कीजिए।"],
+    ["<span class=\"launch\">🎉 Winter batch offer</span><s>₹5,999</s> <b>₹3,999</b> · per student","<span class=\"launch\">🎉 विंटर बैच ऑफ़र</span><s>₹5,999</s> <b>₹3,999</b> · प्रति स्टूडेंट"],
+    ["Yes. Winter and summer training students get a completion certificate from Kodivo after they finish and present their project.","हाँ। विंटर और समर ट्रेनिंग स्टूडेंट्स को प्रोजेक्ट पूरा करके प्रेज़ेंट करने के बाद Kodivo से कम्प्लीशन सर्टिफ़िकेट मिलता है।"],
+
+    ["Website Development in Lucknow & Delhi NCR from ₹5,999 | Kodivo","लखनऊ और दिल्ली NCR में वेबसाइट डेवलपमेंट, ₹5,999 से | Kodivo"],
     // ---------- demo.html ----------
     [`AI Chatbot Demo | Kodivo`, `AI चैटबॉट डेमो | Kodivo`],
     [`← Back to site`, `← वेबसाइट पर वापस`],
@@ -414,8 +430,8 @@
      `ईमेल करें <a href="mailto:agamsahu015@gmail.com">agamsahu015@gmail.com</a> या WhatsApp करें <a href="https://wa.me/919235266579" target="_blank" rel="noopener">+91 92352 66579</a>।`],
     [`© <span id="year"></span> Kodivo`, `© <span id="year"></span> Kodivo`],
     // Lucknow + Delhi NCR pages
-    ["Website & AI Chatbot Developer in Lucknow | Kodivo", "लखनऊ में वेबसाइट और AI चैटबॉट डेवलपर | Kodivo"],
-    ["AI Chatbot, Website & Software in Delhi NCR | Kodivo", "दिल्ली NCR में AI चैटबॉट, वेबसाइट और सॉफ्टवेयर | Kodivo"],
+    ["Website Designer & Developer in Lucknow from ₹5,999 | Kodivo","लखनऊ में वेबसाइट डिज़ाइनर और डेवलपर, ₹5,999 से | Kodivo"],
+    ["Website & AI Chatbot Development in Delhi NCR | Kodivo","दिल्ली NCR में वेबसाइट और AI चैटबॉट डेवलपमेंट | Kodivo"],
     ["📍 Lucknow, Uttar Pradesh", "📍 लखनऊ, उत्तर प्रदेश"],
     ["Website, AI Chatbot &amp; Software Developer in <span class=\"grad\">Lucknow</span>", "<span class=\"grad\">लखनऊ</span> में वेबसाइट, AI चैटबॉट और सॉफ्टवेयर डेवलपर"],
     ["Kodivo helps Lucknow businesses get online and save time with AI. Founded by <strong>Agam Sahu</strong>, a Senior Full Stack Engineer from Lucknow with 8+ years of experience, so you work with someone you can actually meet.", "Kodivo लखनऊ के बिज़नेस को ऑनलाइन लाने और AI से समय बचाने में मदद करता है। इसकी शुरुआत लखनऊ के <strong>अगम साहू</strong> ने की है, जो 8+ साल के अनुभव वाले सीनियर फुल स्टैक इंजीनियर हैं, इसलिए आप ऐसे इंसान के साथ काम करते हैं जिनसे आप सच में मिल सकें।"],
@@ -469,6 +485,7 @@
     ["Free consultation, clear pricing, and a reply within a few hours.", "फ़्री कंसल्टेशन, साफ़ कीमतें, और कुछ ही घंटों में जवाब।"],
     ["📝 Fill the Enquiry Form", "📝 Enquiry फ़ॉर्म भरें"],
     ["<a href=\"pricing.html\">Pricing</a> · <a href=\"website-development.html\">Website Development</a> · <a href=\"ecommerce-website-development.html\">E-commerce Websites</a> · <a href=\"custom-software-development.html\">Custom Software</a> · <a href=\"ai-chatbot-whatsapp-automation.html\">AI Chatbot &amp; WhatsApp Automation</a> · <a href=\"delhi-ncr.html\">Delhi NCR</a> · <a href=\"lucknow.html\">Lucknow</a>", "<a href=\"pricing.html\">कीमतें</a> · <a href=\"website-development.html\">वेबसाइट डेवलपमेंट</a> · <a href=\"ecommerce-website-development.html\">ई-कॉमर्स वेबसाइट</a> · <a href=\"custom-software-development.html\">कस्टम सॉफ्टवेयर</a> · <a href=\"ai-chatbot-whatsapp-automation.html\">AI चैटबॉट और WhatsApp ऑटोमेशन</a> · <a href=\"delhi-ncr.html\">दिल्ली NCR</a> · <a href=\"lucknow.html\">लखनऊ</a>"],
+    ["<a href=\"pricing.html\">Pricing</a> · <a href=\"website-development.html\">Website Development</a> · <a href=\"ecommerce-website-development.html\">E-commerce Websites</a> · <a href=\"custom-software-development.html\">Custom Software</a> · <a href=\"ai-chatbot-whatsapp-automation.html\">AI Chatbot &amp; WhatsApp Automation</a> · <a href=\"delhi-ncr.html\">Delhi NCR</a> · <a href=\"lucknow.html\">Lucknow</a> · <a href=\"academy.html\">Academy</a>", "<a href=\"pricing.html\">कीमतें</a> · <a href=\"website-development.html\">वेबसाइट डेवलपमेंट</a> · <a href=\"ecommerce-website-development.html\">ई-कॉमर्स वेबसाइट</a> · <a href=\"custom-software-development.html\">कस्टम सॉफ्टवेयर</a> · <a href=\"ai-chatbot-whatsapp-automation.html\">AI चैटबॉट और WhatsApp ऑटोमेशन</a> · <a href=\"delhi-ncr.html\">दिल्ली NCR</a> · <a href=\"lucknow.html\">लखनऊ</a> · <a href=\"academy.html\">अकादमी</a>"],
     ["📍 Delhi · Noida · Gurugram · Ghaziabad · Faridabad", "📍 दिल्ली · नोएडा · गुरुग्राम · ग़ाज़ियाबाद · फ़रीदाबाद"],
     ["AI Chatbot, Website &amp; Software Development in <span class=\"grad\">Delhi NCR</span>", "<span class=\"grad\">दिल्ली NCR</span> में AI चैटबॉट, वेबसाइट और सॉफ्टवेयर डेवलपमेंट"],
     ["Kodivo builds AI-first software for growing businesses and startups across Delhi NCR. Every project is led by founder <strong>Agam Sahu</strong>, a Senior Full Stack Engineer with 8+ years of experience in web apps, payments and cloud systems.", "Kodivo पूरे दिल्ली NCR में बढ़ते बिज़नेस और स्टार्टअप्स के लिए AI-first सॉफ्टवेयर बनाता है। हर प्रोजेक्ट फ़ाउंडर <strong>अगम साहू</strong> ख़ुद संभालते हैं, जो वेब ऐप, पेमेंट और क्लाउड सिस्टम में 8+ साल के अनुभव वाले सीनियर फुल स्टैक इंजीनियर हैं।"],
@@ -538,7 +555,7 @@
     ["Best free AI tools for study and work", "पढ़ाई और काम के लिए बेहतरीन फ़्री AI टूल्स"],
     ["Automate daily tasks: notes, emails, reports", "रोज़ के काम ऑटोमेट करें: नोट्स, ईमेल, रिपोर्ट"],
     ["Build a mini AI project, live", "लाइव एक छोटा AI प्रोजेक्ट बनाएँ"],
-    ["📅 <b>Next date will be shared on WhatsApp</b> · Online on Google Meet. Register now and you will get the date and joining link on WhatsApp.", "📅 <b>अगली तारीख़ WhatsApp पर बताई जाएगी</b> · Google Meet पर ऑनलाइन। अभी रजिस्टर करें, तारीख़ और जुड़ने का लिंक WhatsApp पर मिलेगा।"],
+    ["📅 <b>Sunday, 6 December · 1–2 PM IST</b> · Online on Google Meet. The joining link is shared on WhatsApp after you register.","📅 <b>रविवार, 6 दिसंबर · दोपहर 1–2 बजे</b> · Google Meet पर ऑनलाइन। रजिस्ट्रेशन के बाद जुड़ने का लिंक WhatsApp पर भेजा जाता है।"],
   ]);
 
   const keyOf = (el) =>
