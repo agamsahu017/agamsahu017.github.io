@@ -55,6 +55,11 @@
 
     <!-- Staff -->
     <section id="staffView" class="hidden">
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-stab="day" type="button">🗓️ My day</button>
+        <button class="tab" data-stab="leads" type="button">📇 Leads</button>
+      </div>
+      <div id="stab-day" class="tab-body">
       <div class="grid2">
         <div class="panel">
           <h2>Today <span id="todayLabel" class="muted small"></span></h2>
@@ -104,6 +109,8 @@
           </form>
         </div>
       </div>
+      </div>
+      <div id="stab-leads" class="tab-body hidden"></div>
     </section>
 
     <!-- Admin -->
@@ -111,6 +118,7 @@
       <div class="tabs" role="tablist">
         <button class="tab active" data-tab="day" type="button">📅 Daily</button>
         <button class="tab" data-tab="month" type="button">📊 Monthly</button>
+        <button class="tab" data-tab="leads" type="button">📇 Leads</button>
         <button class="tab" data-tab="people" type="button">👥 People</button>
       </div>
 
@@ -138,6 +146,8 @@
         </div>
       </div>
 
+      <div id="tab-leads" class="tab-body hidden"></div>
+
       <div id="tab-people" class="tab-body hidden">
         <div class="grid2">
           <div class="panel">
@@ -160,6 +170,55 @@
       </div>
     </section>
   </main>
+
+  <!-- Shared lead sheet (moved into the active Leads tab) -->
+  <div id="leadsHolder" class="hidden"><div id="leadsPanel" class="panel">
+    <div class="panel-head">
+      <h2>Leads</h2>
+      <div class="row-btns">
+        <button class="btn btn-primary btn-sm" id="addLeadBtn" type="button">+ Add lead</button>
+        <button class="btn btn-outline btn-sm hidden" id="leadsCsvBtn" type="button">⬇️ Excel (CSV)</button>
+      </div>
+    </div>
+    <div id="leadChips" class="chips"></div>
+    <div class="row-btns lead-filters">
+      <input id="leadSearch" type="search" placeholder="Search name, phone, area…" />
+      <select id="leadStatus"><option value="">All statuses</option></select>
+      <label class="check"><input type="checkbox" id="leadDue" /> Follow-up due</label>
+    </div>
+    <div class="table-wrap"><table class="tbl" id="leadTable"></table></div>
+  </div></div>
+
+  <dialog id="leadDlg" class="dlg">
+    <form id="leadForm" class="stack" method="dialog">
+      <h3 id="leadDlgTitle">Add lead</h3>
+      <label>Business / person name *<input name="business" maxlength="120" required /></label>
+      <div class="grid2 tight">
+        <label>Contact person<input name="contact_name" maxlength="80" /></label>
+        <label>Phone<input name="phone" type="tel" inputmode="tel" maxlength="20" /></label>
+      </div>
+      <div class="grid2 tight">
+        <label>Area<input name="area" maxlength="80" placeholder="e.g. Gomti Nagar" /></label>
+        <label>Type<input name="category" list="leadCats" maxlength="60" /></label>
+      </div>
+      <div class="grid2 tight">
+        <label>Status<select name="status"></select></label>
+        <label>Next follow-up<input name="next_followup" type="date" /></label>
+      </div>
+      <div class="grid2 tight">
+        <label>Source<input name="source" list="leadSources" maxlength="60" /></label>
+        <label>Deal value (₹)<input name="value" type="number" min="0" step="1" /></label>
+      </div>
+      <label>Notes<textarea name="notes" rows="3" maxlength="2000" placeholder="What they said, what they need, best time to call"></textarea></label>
+      <div class="row-btns">
+        <button class="btn btn-primary" value="save" type="submit">Save</button>
+        <button class="btn btn-outline" type="button" id="leadCancel">Cancel</button>
+        <button class="btn btn-outline hidden" type="button" id="leadDelete">Delete</button>
+      </div>
+    </form>
+  </dialog>
+  <datalist id="leadCats"><option>Clinic / Doctor</option><option>Coaching institute</option><option>School</option><option>College student</option><option>Restaurant / Cafe</option><option>Shop / Retail</option><option>Salon / Gym</option><option>Real estate</option><option>Hotel</option><option>Other business</option></datalist>
+  <datalist id="leadSources"><option>Google Maps</option><option>Website form</option><option>WhatsApp</option><option>Instagram</option><option>Referral</option><option>Walk-in / market visit</option><option>College visit</option><option>JustDial / IndiaMART</option><option>LinkedIn</option></datalist>
 
   <!-- Edit attendance dialog (admin) -->
   <dialog id="editDlg" class="dlg">

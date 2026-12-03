@@ -67,3 +67,30 @@
 .team-main .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
 .tbl td:first-child { white-space: nowrap; }
 .tbl tr.future td { background: var(--bg-alt); }
+
+.tab-body { display: grid; gap: 20px; min-width: 0; }
+.tab-body.hidden { display: none; }
+.lead-filters { margin: 0 0 12px; }
+.lead-filters input[type=search] { flex: 1 1 220px; width: auto; }
+.lead-filters select { width: auto; }
+.check { display: flex !important; align-items: center; gap: 6px; font-size: 0.88rem; white-space: nowrap; }
+.check input { width: auto; }
+.chip.clickable { cursor: pointer; border: 1px solid transparent; }
+.chip.clickable.on { border-color: var(--primary); }
+.chip.due b { color: #b91c1c; }
+.tbl select.inline, .tbl input.inline { padding: 4px 6px; font-size: 0.82rem; width: auto; }
+.tbl tr.overdue td { background: #fff1f2; }
+:root[data-theme="dark"] .tbl tr.overdue td { background: #3b1219; }
+.lead-name b { display: block; }
+.lead-name a { font-size: 0.82rem; margin-right: 8px; }
+.notes-cell { max-width: 260px; white-space: pre-wrap; color: var(--muted); }
+.b-new { background: var(--bg-alt); color: var(--muted); }
+.b-contacted { background: #e0f2fe; color: #075985; }
+.b-interested { background: #fef9c3; color: #854d0e; }
+.b-meeting { background: #ede9fe; color: #5b21b6; }
+.b-quoted { background: #ffedd5; color: #9a3412; }
+.b-won { background: #dcfce7; color: #166534; }
+.b-lost { background: #fee2e2; color: #991b1b; }
+.lead-stat { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+.dlg { margin: auto; max-height: calc(100dvh - 32px); overflow-y: auto; }
+.dlg textarea { font: inherit; font-size: 0.95rem; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--text); width: 100%; }

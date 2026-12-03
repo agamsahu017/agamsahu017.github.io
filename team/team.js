@@ -162,12 +162,108 @@
   $("myMonth").addEventListener("change", () => act(null, loadMyMonth));
 
   // ---------- admin ----------
-  document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("active", x === t));
-    ["day", "month", "people"].forEach((k) => $("tab-" + k).classList.toggle("hidden", k !== t.dataset.tab));
+  document.querySelectorAll("#adminView .tab").forEach((t) => t.addEventListener("click", () => {
+    document.querySelectorAll("#adminView .tab").forEach((x) => x.classList.toggle("active", x === t));
+    ["day", "month", "leads", "people"].forEach((k) => $("tab-" + k).classList.toggle("hidden", k !== t.dataset.tab));
+    if (t.dataset.tab === "day") act(null, loadAdminDay);
     if (t.dataset.tab === "month") act(null, loadAdminMonth);
+    if (t.dataset.tab === "leads") { $("tab-leads").appendChild($("leadsPanel")); act(null, loadLeads); }
     if (t.dataset.tab === "people") act(null, loadPeople);
   }));
+  document.querySelectorAll("#staffView .tab").forEach((t) => t.addEventListener("click", () => {
+    document.querySelectorAll("#staffView .tab").forEach((x) => x.classList.toggle("active", x === t));
+    ["day", "leads"].forEach((k) => $("stab-" + k).classList.toggle("hidden", k !== t.dataset.stab));
+    if (t.dataset.stab === "day") act(null, loadStaff);
+    if (t.dataset.stab === "leads") { $("stab-leads").appendChild($("leadsPanel")); act(null, loadLeads); }
+  }));
+
+  // ---------- leads (shared) ----------
+  const LEAD_STATUS = [["new", "New"], ["contacted", "Contacted"], ["interested", "Interested"], ["meeting", "Meeting booked"], ["quoted", "Quote sent"], ["won", "Won 🎉"], ["lost", "Not interested"]];
+  const leadLabel = Object.fromEntries(LEAD_STATUS);
+  const statusOptions = (sel) => LEAD_STATUS.map(([v, l]) => `<option value="${v}"${v === sel ? " selected" : ""}>${l}</option>`).join("");
+  $("leadStatus").innerHTML += statusOptions("");
+  $("leadForm").status.innerHTML = statusOptions("new");
+  let leadsCache = [];
+  let leadTimer;
+  const digits10 = (p) => String(p || "").replace(/\D/g, "").slice(-10);
+
+  async function loadLeads() {
+    const q = new URLSearchParams({ q: $("leadSearch").value.trim(), status: $("leadStatus").value, due: $("leadDue").checked ? "1" : "" });
+    const data = await api("/api/leads?" + q);
+    leadsCache = data.leads;
+    $("leadsCsvBtn").classList.toggle("hidden", me.role !== "admin");
+    const total = Object.values(data.counts).reduce((a, b) => a + b, 0);
+    const st = $("leadStatus").value;
+    $("leadChips").innerHTML = `<div class="chip clickable${!st ? " on" : ""}" data-st=""><b>${total}</b>All</div>` +
+      LEAD_STATUS.map(([v, l]) => `<div class="chip clickable${st === v ? " on" : ""}" data-st="${v}"><b>${data.counts[v] || 0}</b>${l}</div>`).join("") +
+      `<div class="chip clickable due${$("leadDue").checked ? " on" : ""}" data-due="1"><b>${data.due}</b>Follow-up due</div>`;
+    $("leadChips").querySelectorAll("[data-st]").forEach((c) => c.addEventListener("click", () => { $("leadStatus").value = c.dataset.st; $("leadDue").checked = false; act(null, loadLeads); }));
+    $("leadChips").querySelector("[data-due]").addEventListener("click", () => { $("leadDue").checked = !$("leadDue").checked; act(null, loadLeads); });
+    const rows = data.leads.map((l) => {
+      const ph = digits10(l.phone);
+      const overdue = l.next_followup && l.next_followup <= data.today && !["won", "lost"].includes(l.status);
+      return `<tr class="${overdue ? "overdue" : ""}">
+        <td class="lead-name"><b>${esc(l.business)}</b>${l.contact_name ? `<span class="small muted">${esc(l.contact_name)}</span><br>` : ""}
+          ${ph ? `<a href="tel:+91${ph}">📞 ${esc(l.phone)}</a><a href="https://wa.me/91${ph}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ""}</td>
+        <td>${esc(l.area || "")}<div class="small muted">${esc(l.category || "")}</div></td>
+        <td><select class="inline" data-lead="${l.id}" data-k="status">${statusOptions(l.status)}</select></td>
+        <td><input class="inline" type="date" data-lead="${l.id}" data-k="next_followup" value="${l.next_followup || ""}" /></td>
+        <td>${l.value ? "₹" + Number(l.value).toLocaleString("en-IN") : ""}</td>
+        <td class="notes-cell">${esc((l.notes || "").slice(0, 160))}</td>
+        <td class="small muted">${esc(l.updated_by_name || "")}<br>${new Date(l.updated_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" })}</td>
+        <td><button class="link-btn" data-editlead="${l.id}">Edit</button></td></tr>`;
+    });
+    $("leadTable").innerHTML = `<thead><tr><th>Name</th><th>Area / type</th><th>Status</th><th>Follow-up</th><th>Value</th><th>Notes</th><th>Updated</th><th></th></tr></thead>
+      <tbody>${rows.join("") || '<tr><td colspan="8" class="muted">No leads here yet. Tap "+ Add lead".</td></tr>'}</tbody>`;
+  }
+  $("leadTable").addEventListener("change", (e) => {
+    const t = e.target; if (!t.dataset.lead) return;
+    act(null, async () => { await api("/api/leads/" + t.dataset.lead, { method: "PATCH", body: { [t.dataset.k]: t.value } }); await loadLeads(); }, "Saved.");
+  });
+  $("leadTable").addEventListener("click", (e) => {
+    const id = e.target.dataset.editlead; if (!id) return;
+    openLead(leadsCache.find((l) => String(l.id) === id));
+  });
+  $("leadSearch").addEventListener("input", () => { clearTimeout(leadTimer); leadTimer = setTimeout(() => act(null, loadLeads), 350); });
+  $("leadStatus").addEventListener("change", () => act(null, loadLeads));
+  $("leadDue").addEventListener("change", () => act(null, loadLeads));
+  $("addLeadBtn").addEventListener("click", () => openLead(null));
+
+  let leadEditing = null;
+  function openLead(l) {
+    leadEditing = l;
+    const f = $("leadForm");
+    f.reset();
+    $("leadDlgTitle").textContent = l ? "Edit lead" : "Add lead";
+    for (const k of ["business", "contact_name", "phone", "area", "category", "source", "next_followup", "value", "notes"]) f[k].value = l?.[k] ?? "";
+    f.status.value = l?.status || "new";
+    if (!l) f.next_followup.value = istNow().toISOString().slice(0, 10);
+    $("leadDelete").classList.toggle("hidden", !l || me.role !== "admin");
+    $("leadDlg").showModal();
+  }
+  $("leadCancel").addEventListener("click", () => $("leadDlg").close());
+  $("leadForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    const body = Object.fromEntries(["business", "contact_name", "phone", "area", "category", "source", "status", "next_followup", "value", "notes"].map((k) => [k, f[k].value]));
+    act(f.querySelector("button[value=save]"), async () => {
+      if (leadEditing) await api("/api/leads/" + leadEditing.id, { method: "PATCH", body });
+      else await api("/api/leads", { method: "POST", body });
+      $("leadDlg").close(); await loadLeads();
+    }, leadEditing ? "Lead updated." : "Lead added.");
+  });
+  $("leadDelete").addEventListener("click", (e) => {
+    if (!leadEditing || !confirm("Delete this lead? This can't be undone.")) return;
+    act(e.currentTarget, async () => { await api("/api/leads/" + leadEditing.id, { method: "DELETE" }); $("leadDlg").close(); await loadLeads(); }, "Lead deleted.");
+  });
+  $("leadsCsvBtn").addEventListener("click", () => {
+    const head = ["Business", "Contact", "Phone", "Area", "Type", "Source", "Status", "Next follow-up", "Value", "Notes", "Added by", "Last updated by"];
+    const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = leadsCache.map((l) => [l.business, l.contact_name, l.phone, l.area, l.category, l.source, leadLabel[l.status], l.next_followup, l.value, l.notes, l.created_by_name, l.updated_by_name].map(q).join(","));
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + [head.map(q).join(","), ...lines].join("\r\n")], { type: "text/csv" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "kodivo-leads.csv" });
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
 
   async function loadAdminDay() {
     const data = await api("/api/admin/day?day=" + ($("adminDay").value || ""));
@@ -195,6 +291,7 @@
         <div class="top"><div><h3>${esc(p.name)}</h3><div class="small muted">${esc(p.title || "")}</div></div>${badge(status)}</div>
         <div class="times">In: <b>${timeOf(p.check_in) || "—"}</b> · Out: <b>${timeOf(p.check_out) || "—"}</b>${p.check_in && p.check_out ? ` · ${hoursOf(p.check_in, p.check_out)} hrs` : ""}
           <button class="link-btn" data-edit="${p.id}">Edit</button></div>
+        <div class="lead-stat">📇 Leads: <b>+${p.leads_added}</b> added · <b>${p.leads_worked}</b> updated</div>
         ${p.note ? `<div class="small muted">📝 ${esc(p.note)}</div>` : ""}
         ${p.admin_note ? `<div class="small muted">🛡️ ${esc(p.admin_note)}</div>` : ""}
         ${p.did ? `<div class="text"><b>Did:</b> ${esc(p.did)}</div>${p.plan ? `<div class="text"><b>Next:</b> ${esc(p.plan)}</div>` : ""}${p.blockers ? `<div class="text blocker"><b>Blocker:</b> ${esc(p.blockers)}</div>` : ""}
