@@ -98,7 +98,7 @@
       const sunday = new Date(d + "T00:00:00Z").getUTCDay() === 0;
       const status = a ? a.status : sunday ? "sunday" : d < today ? "absent" : "none";
       const notes = [a?.note && `📝 ${a.note}`, a?.admin_note && `🛡️ ${a.admin_note}`].filter(Boolean).map(esc).join("<br>");
-      const work = u ? `${esc(u.did)}${u.plan ? `\n<b>Next:</b> ${esc(u.plan)}` : ""}${u.blockers ? `\n<span class="blocker"><b>Blocker:</b> ${esc(u.blockers)}</span>` : ""}${u.admin_comment ? `\n<b>💬 Agam:</b> ${esc(u.admin_comment)}` : ""}` : "";
+      const work = u ? `${esc(u.did)}${u.plan ? `\n<b>Next:</b> ${esc(u.plan)}` : ""}${u.blockers ? `\n<span class="blocker"><b>Blocker:</b> ${esc(u.blockers)}</span>` : ""}${u.admin_comment ? `\n<b>💬 Admin:</b> ${esc(u.admin_comment)}` : ""}` : "";
       const edit = editable ? `<td><button class="link-btn" data-edit="${d}">Edit</button></td>` : "";
       return `<tr${d > today ? ' class="future"' : ""}><td>${niceDate(d)}${d > today ? '<div class="small muted">upcoming</div>' : ""}</td><td>${badge(status)}${notes ? `<div class="small muted">${notes}</div>` : ""}</td><td>${timeOf(a?.check_in)}</td><td>${timeOf(a?.check_out)}</td><td>${hoursOf(a?.check_in, a?.check_out)}</td><td class="upd">${work}</td>${edit}</tr>`;
     });
@@ -124,7 +124,7 @@
     const f = $("updateForm");
     if (u) { f.did.value = u.did || ""; f.plan.value = u.plan || ""; f.blockers.value = u.blockers || ""; }
     $("todayComment").classList.toggle("hidden", !u?.admin_comment);
-    $("todayComment").textContent = u?.admin_comment ? `💬 Agam: ${u.admin_comment}` : "";
+    $("todayComment").textContent = u?.admin_comment ? `💬 Admin: ${u.admin_comment}` : "";
     await loadMyMonth();
   }
 
