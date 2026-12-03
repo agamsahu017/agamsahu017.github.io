@@ -8,7 +8,7 @@
   --primary: #1d4ed8;
   --primary-2: #4f46e5;
   --accent: #f97316;
-  --accent-text: #c2410c;
+  --accent-text: #b53c0b;
   --accent-bg: #c2410c;
   --wa: #25d366;
   --wa-dark: #128c4b;
@@ -77,8 +77,8 @@ a { color: var(--primary); text-decoration: none; }
 .btn-sm { padding: 8px 14px; font-size: 0.88rem; }
 .btn-lg { padding: 15px 26px; font-size: 1.05rem; }
 .btn-block { width: 100%; margin-top: 16px; }
-.btn-wa { background: var(--wa); color: #fff; box-shadow: 0 8px 20px rgba(37, 211, 102, 0.3); }
-.btn-wa:hover { background: var(--wa-dark); }
+.btn-wa { background: #0f7a40; color: #fff; box-shadow: 0 8px 20px rgba(37, 211, 102, 0.3); }
+.btn-wa:hover { background: #0b6634; }
 .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: #fff; }
 .btn-outline { border-color: var(--primary); color: var(--primary); background: transparent; }
 .btn-light { background: #fff; color: #1d4ed8; }
