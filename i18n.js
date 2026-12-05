@@ -292,7 +292,7 @@
     // Academy: courses (Dec 2026)
     ["Admissions open", "एडमिशन शुरू"],
     ["Final-Year Project Mentoring", "फ़ाइनल ईयर प्रोजेक्ट मेंटरिंग"],
-    ["Build your final-year project yourself, with a senior engineer guiding you every week. For B.Tech, BCA and MCA students. <a href=\"final-year-project-lucknow.html\">Project ideas &amp; details →</a>", "अपना फ़ाइनल ईयर प्रोजेक्ट ख़ुद बनाइए, हर हफ़्ते एक सीनियर इंजीनियर की गाइडेंस के साथ। B.Tech, BCA और MCA स्टूडेंट्स के लिए। <a href=\"final-year-project-lucknow.html\">प्रोजेक्ट आइडिया और जानकारी →</a>"],
+    ["Build your final-year project yourself, with a senior engineer guiding you every week. For B.Tech, BCA and MCA students. <a href=\"final-year-project-lucknow.html\">Details →</a> · <a href=\"final-year-project-ideas.html\">30 project ideas</a>", "अपना फ़ाइनल ईयर प्रोजेक्ट ख़ुद बनाइए, हर हफ़्ते एक सीनियर इंजीनियर की गाइडेंस के साथ। B.Tech, BCA और MCA स्टूडेंट्स के लिए। <a href=\"final-year-project-lucknow.html\">जानकारी →</a> · <a href=\"final-year-project-ideas.html\">30 प्रोजेक्ट आइडिया</a>"],
     ["Pick a project idea that fits your syllabus", "अपने सिलेबस के हिसाब से प्रोजेक्ट आइडिया चुनें"],
     ["Weekly review calls and WhatsApp doubt support", "हर हफ़्ते रिव्यू कॉल और WhatsApp पर डाउट सपोर्ट"],
     ["Help with the report, PPT and viva preparation", "रिपोर्ट, PPT और वाइवा की तैयारी में मदद"],
