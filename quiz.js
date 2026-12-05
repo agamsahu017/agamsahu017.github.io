@@ -82,6 +82,7 @@
     return /^[6-9]\d{9}$/.test(d) ? d : null;
   };
   const status = $("quizStatus"), button = $("quizSubmit"), form = $("quizForm");
+  const captcha = window.KodivoCaptcha ? window.KodivoCaptcha.attach(form, $("q-consent").closest(".consent-row")) : null;
   const show = (msg, err) => { status.textContent = msg; status.classList.toggle("error", !!err); };
 
   function level(score) {
@@ -103,6 +104,8 @@
       return show(`Please answer all questions (Q${missing + 1} is empty).`, true);
     }
     if (!$("q-consent").checked) return show("Please tick the checkbox so we can send you the workshop details.", true);
+    const cap = captcha ? captcha.data() : {};
+    if (captcha && !cap.captcha_answer) { captcha.focus(); return show("Please answer the quick check.", true); }
 
     const score = ans.reduce((s, x, i) => s + (x === QUESTIONS[i].a ? 1 : 0), 0);
     const [lvl, text] = level(score);
@@ -113,6 +116,7 @@
       score: `${score}/${N}`, level: lvl.replace(/^\S+\s/, ""),
       answers: ans.map((x, i) => `${i + 1}${LETTERS[x]}${x === QUESTIONS[i].a ? "" : "✗"}`).join(" "),
       page: location.pathname,
+      ...cap,
     };
     try { payload.ref = sessionStorage.getItem("kodivo-ref") || undefined; } catch (err) {}
 
@@ -124,6 +128,7 @@
       const j = await r.json().catch(() => ({}));
       saved = r.ok && j.ok;
       if (!saved && j.error === "phone") { button.disabled = false; return show("Please enter a valid 10-digit WhatsApp number.", true); }
+      if (!saved && j.error === "captcha") { button.disabled = false; captcha.reset(); captcha.focus(); return show("Please answer the quick check correctly (new question shown).", true); }
     } catch (err) { /* still show the result; WhatsApp button below sends it */ }
 
     // Show result + right answers

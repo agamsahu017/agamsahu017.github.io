@@ -120,6 +120,7 @@
       <div class="tabs" role="tablist">
         <button class="tab active" data-tab="day" type="button">📅 Daily</button>
         <button class="tab" data-tab="month" type="button">📊 Monthly</button>
+        <button class="tab" data-tab="enquiries" type="button">📥 Enquiries</button>
         <button class="tab" data-tab="leads" type="button">📇 Leads</button>
         <button class="tab" data-tab="people" type="button">👥 People</button>
       </div>
@@ -148,6 +149,20 @@
         </div>
       </div>
 
+      <div id="tab-enquiries" class="tab-body hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Website enquiries</h2>
+            <span class="small muted">From the contact form, workshop sign-ups and the AI quiz</span>
+          </div>
+          <div id="enqChips" class="chips"></div>
+          <div class="row-btns lead-filters">
+            <input id="enqSearch" type="search" placeholder="Search name, phone, city, message…" />
+            <select id="enqKind"><option value="">All forms</option><option value="business">Business enquiry</option><option value="session">Workshop sign-up</option><option value="quiz">AI quiz</option></select>
+          </div>
+          <div class="table-wrap"><table class="tbl" id="enqTable"></table></div>
+        </div>
+      </div>
       <div id="tab-leads" class="tab-body hidden"></div>
 
       <div id="tab-people" class="tab-body hidden">

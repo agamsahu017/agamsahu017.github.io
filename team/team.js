@@ -164,7 +164,8 @@
   // ---------- admin ----------
   document.querySelectorAll("#adminView .tab").forEach((t) => t.addEventListener("click", () => {
     document.querySelectorAll("#adminView .tab").forEach((x) => x.classList.toggle("active", x === t));
-    ["day", "month", "leads", "people"].forEach((k) => $("tab-" + k).classList.toggle("hidden", k !== t.dataset.tab));
+    ["day", "month", "enquiries", "leads", "people"].forEach((k) => $("tab-" + k).classList.toggle("hidden", k !== t.dataset.tab));
+    if (t.dataset.tab === "enquiries") act(null, loadEnquiries);
     if (t.dataset.tab === "day") act(null, loadAdminDay);
     if (t.dataset.tab === "month") act(null, loadAdminMonth);
     if (t.dataset.tab === "leads") { $("tab-leads").appendChild($("leadsPanel")); act(null, loadLeads); }
@@ -176,6 +177,44 @@
     if (t.dataset.stab === "day") act(null, loadStaff);
     if (t.dataset.stab === "leads") { $("stab-leads").appendChild($("leadsPanel")); act(null, loadLeads); }
   }));
+
+  // ---------- website enquiries (admin) ----------
+  const ENQ_STATUS = [["new", "New"], ["contacted", "Contacted"], ["converted", "Converted 🎉"], ["not_interested", "Not interested"], ["spam", "Spam"]];
+  const ENQ_KIND = { business: "Business enquiry", session: "Workshop sign-up", quiz: "AI quiz" };
+  let enqStatus = "", enqTimer;
+  async function loadEnquiries() {
+    const q = new URLSearchParams({ q: $("enqSearch").value.trim(), kind: $("enqKind").value, status: enqStatus });
+    const data = await api("/api/admin/enquiries?" + q);
+    const total = Object.values(data.counts).reduce((a, b) => a + b, 0);
+    $("enqChips").innerHTML = `<div class="chip clickable${!enqStatus ? " on" : ""}" data-es=""><b>${total}</b>All</div>` +
+      ENQ_STATUS.map(([v, l]) => `<div class="chip clickable${enqStatus === v ? " on" : ""}" data-es="${v}"><b>${data.counts[v] || 0}</b>${l}</div>`).join("");
+    $("enqChips").querySelectorAll("[data-es]").forEach((c) => c.addEventListener("click", () => { enqStatus = c.dataset.es; act(null, loadEnquiries); }));
+    const rows = data.enquiries.map((e) => {
+      const d = e.details || {};
+      const info = [d.need && `Need: ${d.need}`, d.budget && `Budget: ${d.budget}`, d.message, d.profile && `Profile: ${d.profile}`, d.org && `College/company: ${d.org}`,
+        d.interest && `Interest: ${d.interest}`, d.score && `Quiz: ${d.score} (${d.level || ""})`, d.goal && `Goal: ${d.goal}`].filter(Boolean).map(esc).join("<br>");
+      const ph = digits10(e.phone);
+      return `<tr>
+        <td class="lead-name"><b>${esc(e.name)}</b><span class="small muted">${esc(e.city || "")}</span><br>
+          <a href="tel:+91${ph}">📞 ${esc(e.phone)}</a><a href="https://wa.me/91${ph}" target="_blank" rel="noopener">💬 WhatsApp</a></td>
+        <td><span class="badge b-new">${esc(ENQ_KIND[e.kind] || e.kind)}</span><div class="small muted">${esc(e.created_ist)}</div>${e.ref ? `<div class="small muted">via ${esc(e.ref)}</div>` : ""}</td>
+        <td class="notes-cell">${info}</td>
+        <td><select class="inline" data-enq="${e.id}">${ENQ_STATUS.map(([v, l]) => `<option value="${v}"${v === e.status ? " selected" : ""}>${l}</option>`).join("")}</select></td>
+        <td><button class="link-btn" data-toleads="${e.id}">→ Lead sheet</button></td></tr>`;
+    });
+    $("enqTable").innerHTML = `<thead><tr><th>Name</th><th>Form / date</th><th>Details</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows.join("") || '<tr><td colspan="5" class="muted">No enquiries here yet.</td></tr>'}</tbody>`;
+  }
+  $("enqTable").addEventListener("change", (e) => {
+    const id = e.target.dataset.enq; if (!id) return;
+    act(null, async () => { await api("/api/admin/enquiries/" + id, { method: "PATCH", body: { status: e.target.value } }); await loadEnquiries(); }, "Saved.");
+  });
+  $("enqTable").addEventListener("click", (e) => {
+    const id = e.target.dataset.toleads; if (!id) return;
+    act(e.target, async () => { await api("/api/admin/enquiries/" + id + "/to-lead", { method: "POST", body: {} }); await loadEnquiries(); }, "Added to the lead sheet.");
+  });
+  $("enqSearch").addEventListener("input", () => { clearTimeout(enqTimer); enqTimer = setTimeout(() => act(null, loadEnquiries), 350); });
+  $("enqKind").addEventListener("change", () => act(null, loadEnquiries));
 
   // ---------- leads (shared) ----------
   const LEAD_STATUS = [["new", "New"], ["contacted", "Contacted"], ["interested", "Interested"], ["meeting", "Meeting booked"], ["quoted", "Quote sent"], ["won", "Won 🎉"], ["lost", "Not interested"]];

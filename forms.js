@@ -11,6 +11,8 @@
     phone: ["Please enter a valid 10-digit mobile number.", "कृपया सही 10 अंकों का मोबाइल नंबर लिखें।"],
     consent: ["Please tick the checkbox so we can contact you.", "कृपया चेकबॉक्स पर टिक करें, ताकि हम आपसे संपर्क कर सकें।"],
     limit: ["You've already sent a few requests today. We'll get back to you soon!", "आप आज पहले ही कुछ रिक्वेस्ट भेज चुके हैं। हम जल्द संपर्क करेंगे!"],
+    captcha: ["Please answer the quick check correctly (new question shown).", "कृपया जल्दी जाँच का सही जवाब दें (नया सवाल दिखाया गया है)।"],
+    captcha_empty: ["Please answer the quick check.", "कृपया जल्दी जाँच का जवाब दें।"],
     error: ["Something went wrong. Please message us on WhatsApp instead.", "कुछ गड़बड़ हो गई। कृपया WhatsApp पर मैसेज करें।"],
     business_ok_title: ["✅ Thank you! We've received your enquiry.", "✅ धन्यवाद! आपकी पूछताछ हमें मिल गई है।"],
     business_ok_text: ["We'll call or WhatsApp you within a few hours.", "हम कुछ ही घंटों में आपको कॉल या WhatsApp करेंगे।"],
@@ -38,6 +40,7 @@
     const status = form.querySelector(".form-status");
     const button = form.querySelector('button[type="submit"]');
     const kind = form.dataset.lead;
+    const captcha = window.KodivoCaptcha ? window.KodivoCaptcha.attach(form, form.querySelector(".consent-row")) : null;
 
     const show = (message, isError) => {
       status.textContent = message;
@@ -55,6 +58,10 @@
       if (!data.name || data.name.trim().length < 2) return show(t("name"), true);
       if (!normalizePhone(data.phone)) return show(t("phone"), true);
       if (!data.consent) return show(t("consent"), true);
+      if (captcha) {
+        Object.assign(data, captcha.data());
+        if (!data.captcha_answer) { captcha.focus(); return show(t("captcha_empty"), true); }
+      }
 
       button.disabled = true;
       show(t("sending"));
@@ -66,8 +73,9 @@
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.ok) {
-          const key = ["name", "phone", "consent", "limit"].includes(result.error) ? result.error : "error";
+          const key = ["name", "phone", "consent", "limit", "captcha"].includes(result.error) ? result.error : "error";
           show(t(key), true);
+          if (key === "captcha" && captcha) { captcha.reset(); captcha.focus(); }
           button.disabled = false;
           return;
         }
