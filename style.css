@@ -434,3 +434,16 @@ details p { color: var(--muted); margin-top: 10px; }
 .captcha-row .cap-q { color: var(--primary); font-size: 1.05rem; letter-spacing: .03em; }
 .captcha-row input { width: 80px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: var(--bg); color: var(--text); text-align: center; }
 .captcha-row .cap-refresh { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 10px; width: 36px; height: 36px; cursor: pointer; font-size: 1rem; }
+
+/* Services: swipeable row on mobile (no JS, no autoplay) */
+@media (max-width: 720px) {
+  .svc-swipe {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 85%;
+    gap: 16px; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: 16px;
+    margin-inline: -16px; padding: 16px 16px 12px; scrollbar-width: none;
+  }
+  .svc-swipe::-webkit-scrollbar { display: none; }
+  .svc-swipe > .card { scroll-snap-align: start; }
+  .svc-swipe > .card:hover { transform: none; }
+}
