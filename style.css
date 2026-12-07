@@ -447,3 +447,11 @@ details p { color: var(--muted); margin-top: 10px; }
   .svc-swipe > .card { scroll-snap-align: start; }
   .svc-swipe > .card:hover { transform: none; }
 }
+.cards-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.contact-cards a.card { color: inherit; text-decoration: none; transition: transform .15s; }
+.contact-cards a.card:hover { transform: translateY(-3px); }
+.contact-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.map-wrap { margin-top: 24px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); }
+.map-wrap iframe { display: block; width: 100%; height: 340px; border: 0; }
+@media (max-width: 900px) { .cards-4 { grid-template-columns: 1fr 1fr; } .contact-wrap { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .cards-4 { grid-template-columns: 1fr; } }
