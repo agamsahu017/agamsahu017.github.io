@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Level 11: Python + FastAPI for Node Developers</title>
+<link rel="stylesheet" href="../notes.css">
+<style>blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--boxline);background:var(--box);border-radius:6px}blockquote p{margin:4px 0}table{display:block;overflow-x:auto}</style>
+</head>
+<body>
+<nav class="top"><a href="../index.html">← All notes</a><a href="index.html">AI notes home</a></nav>
+<div lang="en">
+<h1>Level 11: Python + FastAPI for Node Developers</h1>
+<p class="muted">English only. Written for someone who already knows JavaScript, Node, Express and NestJS well. Every code block on this page was run and tested (Python 3.12, FastAPI 0.165, Pydantic 2.14, anthropic 2.18).</p>
+<h2>In one line</h2>
+<blockquote>
+<p>Python is JavaScript with <strong>indentation instead of braces</strong>, <strong>snake_case</strong>, and <strong>list comprehensions instead of map/filter</strong>. <strong>FastAPI</strong> is Express + NestJS DTOs + Swagger in one: you write a function with <strong>type hints</strong>, <strong>Pydantic</strong> checks the input, <strong>Depends</strong> does dependency injection, and <code>/docs</code> appears for free.</p>
+</blockquote>
+<hr>
+
+<h2>1. Why Python for AI jobs</h2>
+<ul>
+<li>Most AI libraries come to Python first (LangChain/LangGraph, LlamaIndex, Hugging Face, PyTorch, eval tools). JS versions often come later or have fewer features.</li>
+<li>Many Delhi NCR "AI engineer" job posts list <strong>Python + FastAPI</strong>, even for full-stack roles.</li>
+<li>You don't need to become a Python expert. Aim: <strong>read any Python AI code comfortably</strong> and <strong>build a clean FastAPI service</strong>. Your Node experience covers the rest (APIs, DBs, queues, design).</li>
+</ul>
+<p>🎤 <em>"My main stack is Node and React, and I use Python with FastAPI for AI services, because most AI libraries and evaluation tools are Python-first."</em></p>
+
+<h2>2. Setup: npm world → Python world</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Node</th><th>Python</th><th>Note</th></tr></thead>
+<tbody>
+<tr><td><code>node</code></td><td><code>python</code></td><td>Use Python 3.12 or newer</td></tr>
+<tr><td><code>npm</code> / <code>pnpm</code></td><td><code>pip</code>, or <strong><code>uv</code></strong> (modern, very fast)</td><td>uv also installs Python itself</td></tr>
+<tr><td><code>package.json</code></td><td><code>pyproject.toml</code> (or old-style <code>requirements.txt</code>)</td><td></td></tr>
+<tr><td><code>package-lock.json</code></td><td><code>uv.lock</code></td><td></td></tr>
+<tr><td><code>node_modules</code> (per project)</td><td><strong>virtual environment</strong> <code>.venv</code> (per project)</td><td>Without a venv, packages go global and projects clash</td></tr>
+<tr><td><code>npm init</code> / <code>npm i fastify</code></td><td><code>uv init</code> / <code>uv add fastapi</code></td><td></td></tr>
+<tr><td><code>npx ts-node file.ts</code></td><td><code>uv run python file.py</code></td><td></td></tr>
+<tr><td>nodemon</td><td><code>uvicorn app:app --reload</code></td><td>uvicorn = the server that runs FastAPI</td></tr>
+<tr><td>jest</td><td><code>pytest</code></td><td></td></tr>
+<tr><td>eslint + prettier</td><td><code>ruff</code> (lint + format)</td><td></td></tr>
+<tr><td>TypeScript compiler</td><td>type hints + <code>mypy</code> or <code>pyright</code></td><td>Hints are not enforced at run time (Pydantic is)</td></tr>
+</tbody></table></div>
+<pre><code>uv init clinic-ai &amp;&amp; cd clinic-ai
+uv add fastapi uvicorn anthropic
+uv add --dev pytest httpx ruff
+uv run uvicorn app:app --reload      # open http://localhost:8000/docs
+</code></pre>
+
+<h2>3. JavaScript → Python cheat sheet</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>JavaScript</th><th>Python</th></tr></thead>
+<tbody>
+<tr><td><code>const x = 5; let y = 6;</code></td><td><code>x = 5</code> (no const/let; CAPS name = "treat as constant")</td></tr>
+<tr><td><code>`Hi ${name}`</code></td><td><code>f"Hi {name}"</code></td></tr>
+<tr><td><code>null</code>, <code>undefined</code></td><td><code>None</code></td></tr>
+<tr><td><code>true</code> / <code>false</code></td><td><code>True</code> / <code>False</code></td></tr>
+<tr><td><code>&amp;&amp;</code>, <code>||</code>, <code>!</code></td><td><code>and</code>, <code>or</code>, <code>not</code></td></tr>
+<tr><td><code>===</code></td><td><code>==</code> (no type juggling in Python). <code>is</code> only for <code>None</code>: <code>if x is None</code></td></tr>
+<tr><td>Array <code>[1, 2]</code>, <code>.push()</code>, <code>.length</code></td><td>list <code>[1, 2]</code>, <code>.append()</code>, <code>len(items)</code></td></tr>
+<tr><td>Object <code>{a: 1}</code>, <code>obj.a</code></td><td>dict <code>{"a": 1}</code>, <code>d["a"]</code> (error if missing) or <code>d.get("a")</code> (None if missing)</td></tr>
+<tr><td><code>arr.map(x =&gt; x*2).filter(...)</code></td><td><code>[x * 2 for x in arr if ...]</code> (list comprehension)</td></tr>
+<tr><td><code>(a, b) =&gt; a + b</code></td><td><code>lambda a, b: a + b</code> (one line only; use <code>def</code> for more)</td></tr>
+<tr><td><code>function f(a, b = 2) {}</code></td><td><code>def f(a, b=2):</code> + indented body</td></tr>
+<tr><td><code>const [a, ...rest] = arr</code></td><td><code>a, *rest = arr</code></td></tr>
+<tr><td><code>{...obj, city: "Delhi"}</code></td><td><code>{**d, "city": "Delhi"}</code></td></tr>
+<tr><td><code>for (const x of arr)</code></td><td><code>for x in arr:</code></td></tr>
+<tr><td><code>arr.forEach((x, i) =&gt; ...)</code></td><td><code>for i, x in enumerate(arr):</code></td></tr>
+<tr><td><code>try {} catch (e) {} finally {}</code></td><td><code>try: ... except ValueError as e: ... finally: ...</code></td></tr>
+<tr><td><code>throw new Error("x")</code></td><td><code>raise ValueError("x")</code></td></tr>
+<tr><td><code>class A extends B { constructor() {} }</code></td><td><code>class A(B):</code> + <code>def __init__(self):</code></td></tr>
+<tr><td><code>this.name</code></td><td><code>self.name</code> (and <code>self</code> is written as the first parameter of every method)</td></tr>
+<tr><td><code>import { x } from "./mod"</code></td><td><code>from mod import x</code></td></tr>
+<tr><td><code>async</code> / <code>await</code>, <code>Promise.all</code></td><td><code>async</code> / <code>await</code>, <code>asyncio.gather</code></td></tr>
+<tr><td><code>JSON.parse</code> / <code>JSON.stringify</code></td><td><code>json.loads</code> / <code>json.dumps</code></td></tr>
+<tr><td><code>7 / 2</code> → 3.5</td><td><code>7 / 2</code> → 3.5, <code>7 // 2</code> → 3</td></tr>
+</tbody></table></div>
+<p><strong>The same ideas, running:</strong></p>
+<pre><code># JS -&gt; Python quick check. Every line here runs.
+name = "Agam"
+years = 8
+print(f"{name} has {years} years")          # template string -&gt; f-string
+
+skills = ["react", "node"]                   # array -&gt; list
+skills.append("python")                      # push -&gt; append
+user = {"name": name, "city": "Lucknow"}     # object -&gt; dict
+print(user["city"], user.get("phone", "NA")) # obj.x -&gt; d["x"], safe read -&gt; .get
+
+nums = [1, 2, 3, 4, 5]
+evens = [n * 10 for n in nums if n % 2 == 0] # filter + map -&gt; list comprehension
+print(evens)                                 # [20, 40]
+
+def greet(person, greeting="Hi"):            # default params same idea
+    return f"{greeting}, {person}!"
+print(greet("Ravi"))
+
+a, *rest = nums                              # destructuring
+merged = {**user, "city": "Delhi"}           # spread
+print(a, rest, merged["city"])
+
+value = None                                 # null/undefined -&gt; None
+if not value:                                # falsy: None, 0, "", [], {}
+    print("empty")
+
+try:
+    1 / 0
+except ZeroDivisionError as e:               # catch -&gt; except
+    print("error:", e)
+
+print(7 / 2, 7 // 2)                         # 3.5 and 3 (floor division)
+</code></pre>
+<p class="example"><b>Example:</b> moving from Hindi to Urdu speech: almost the same spoken language, different script. JS → Python is like that: same ideas, different writing rules.</p>
+
+<h2>4. Mistakes JS developers make in Python</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Mistake</th><th>What happens</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>Mixing spaces/tabs, wrong indent</td><td><code>IndentationError</code>; indent <em>is</em> the block</td><td>4 spaces, let ruff format it</td></tr>
+<tr><td><strong>List or dict as a default argument</strong>: <code>def add(item, bag=[])</code></td><td>The same list is shared across calls: <code>add(1)</code> then <code>add(2)</code> gives <code>[1, 2]</code></td><td><code>def add(item, bag=None):</code> then <code>bag = bag or []</code></td></tr>
+<tr><td><code>d["key"]</code> on a missing key</td><td><code>KeyError</code> (not undefined)</td><td><code>d.get("key")</code></td></tr>
+<tr><td>Forgetting <code>self</code> in a method</td><td>"takes 0 positional arguments but 1 was given"</td><td><code>def run(self):</code></td></tr>
+<tr><td>Blocking code inside <code>async def</code> (e.g. <code>requests.get</code>, <code>time.sleep</code>)</td><td>Whole server freezes for every user (like a sync loop in Node)</td><td>Use async libraries (<code>httpx.AsyncClient</code>, <code>AsyncAnthropic</code>), or use plain <code>def</code> and FastAPI runs it in a thread pool</td></tr>
+<tr><td>Installing packages globally</td><td>Version clashes between projects</td><td>Always a venv (uv does it for you)</td></tr>
+<tr><td>Empty list/dict is truthy in JS</td><td>In Python <code>[]</code>, <code>{}</code>, <code>""</code>, <code>0</code> are all <strong>falsy</strong></td><td>Use <code>if items:</code> knowingly</td></tr>
+</tbody></table></div>
+
+<h2>5. Type hints and Pydantic</h2>
+<ul>
+<li><strong>Type hints</strong> look like TypeScript: <code>def search(q: str, top_k: int = 2) -&gt; list[str]:</code>. Python itself does not check them at run time; editors and mypy/pyright do.</li>
+<li><strong>Pydantic</strong> = zod / class-validator. A class that <strong>checks and converts data at run time</strong>. FastAPI uses it for request bodies and responses.</li>
+</ul>
+<pre><code>from pydantic import BaseModel, Field
+
+class AskIn(BaseModel):                 # like a NestJS DTO with class-validator
+    question: str = Field(min_length=3, max_length=500)
+
+AskIn(question="hi")   # raises ValidationError, FastAPI turns it into HTTP 422
+</code></pre>
+<ul>
+<li><code>model.model_dump()</code> → dict (like <code>instanceToPlain</code>). <code>Model.model_validate(data)</code> → checked object.</li>
+<li>Also used for <strong>LLM structured output</strong>: define the shape once as a Pydantic model, ask the model for that JSON, validate the reply with it.</li>
+</ul>
+
+<h2>6. FastAPI vs Express vs NestJS</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Idea</th><th>Express / NestJS</th><th>FastAPI</th></tr></thead>
+<tbody>
+<tr><td>App</td><td><code>const app = express()</code></td><td><code>app = FastAPI()</code></td></tr>
+<tr><td>Route</td><td><code>app.get("/health", handler)</code> / <code>@Get()</code></td><td><code>@app.get("/health")</code> on a function</td></tr>
+<tr><td>Group of routes</td><td><code>express.Router()</code> / Controller</td><td><code>APIRouter(prefix="/users")</code> + <code>app.include_router(...)</code></td></tr>
+<tr><td>Path param</td><td><code>req.params.id</code> / <code>@Param('id')</code></td><td><code>def get_user(id: int)</code> with <code>"/users/{id}"</code> (auto converted to int)</td></tr>
+<tr><td>Query param</td><td><code>req.query.page</code> / <code>@Query()</code></td><td>Any function argument not in the path: <code>def list(page: int = 1)</code></td></tr>
+<tr><td>Body + validation</td><td>DTO + ValidationPipe</td><td>Argument typed as a Pydantic model; bad input → 422 automatically</td></tr>
+<tr><td>Response shape</td><td>Serializer / interceptor</td><td><code>response_model=AskOut</code> (also filters extra fields)</td></tr>
+<tr><td>Dependency injection</td><td>Providers, <code>@Injectable</code>, guards</td><td><code>Depends(get_db)</code>, <code>Depends(get_current_user)</code></td></tr>
+<tr><td>Errors</td><td><code>throw new NotFoundException()</code></td><td><code>raise HTTPException(status_code=404, detail="...")</code></td></tr>
+<tr><td>Middleware</td><td><code>app.use(...)</code></td><td><code>@app.middleware("http")</code>, <code>CORSMiddleware</code></td></tr>
+<tr><td>Swagger</td><td><code>@nestjs/swagger</code> setup</td><td>Free at <code>/docs</code> and <code>/redoc</code></td></tr>
+<tr><td>Background work</td><td>BullMQ</td><td><code>BackgroundTasks</code> for small jobs; Celery / RQ / arq for real queues</td></tr>
+<tr><td>Testing</td><td>Jest + supertest, <code>overrideProvider</code></td><td>pytest + <code>TestClient</code>, <code>app.dependency_overrides</code></td></tr>
+</tbody></table></div>
+<p>🎤 <em>"FastAPI feels like NestJS without the boilerplate: type-hinted function arguments become path, query and body params, Pydantic validates them, Depends handles injection, and OpenAPI docs are generated automatically."</em></p>
+
+<h2>7. A small AI API (tested)</h2>
+<p>An "ask the clinic" API: search the data, call Claude, return the answer with sources. The LLM is a <strong>dependency</strong> so tests can replace it with a fake. There is also a <strong>streaming</strong> endpoint using Server-Sent Events.</p>
+<pre><code># app.py - a tiny "ask the clinic" API. Run: uvicorn app:app --reload
+from typing import Protocol
+
+from anthropic import AsyncAnthropic
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, Field
+
+app = FastAPI(title="Clinic AI API")
+
+# --- data (in a real app: pgvector / Qdrant search) ---
+CHUNKS = [
+    "Consultation fee is Rs 400. Blood test is Rs 250.",
+    "The clinic is open 9 AM to 9 PM, Monday to Saturday. Closed on Sunday.",
+    "Dr. Mehra is a child specialist and sits on Tuesday and Friday.",
+]
+
+def search(question: str, top_k: int = 2) -&gt; list[str]:
+    words = set(question.lower().split())
+    scored = [(len(words &amp; set(c.lower().split())), c) for c in CHUNKS]
+    scored.sort(key=lambda pair: pair[0], reverse=True)
+    return [c for score, c in scored[:top_k] if score &gt; 0]
+
+# --- request / response shapes (like a NestJS DTO + class-validator) ---
+class AskIn(BaseModel):
+    question: str = Field(min_length=3, max_length=500)
+
+class AskOut(BaseModel):
+    answer: str
+    sources: list[str]
+
+# --- the LLM is a dependency, so tests can swap it for a fake ---
+class LLM(Protocol):
+    async def answer(self, question: str, context: list[str]) -&gt; str: ...
+
+class ClaudeLLM:
+    def __init__(self) -&gt; None:
+        self.client = AsyncAnthropic()  # reads ANTHROPIC_API_KEY
+
+    async def answer(self, question: str, context: list[str]) -&gt; str:
+        msg = await self.client.messages.create(
+            model="claude-haiku-5-5",
+            max_tokens=1000,
+            system="Answer only from the context. If it is not there, say you don't know.",
+            messages=[{
+                "role": "user",
+                "content": "&lt;context&gt;\n" + "\n".join(context) + f"\n&lt;/context&gt;\n\nQuestion: {question}",
+            }],
+        )
+        return msg.content[0].text
+
+def get_llm() -&gt; LLM:
+    return ClaudeLLM()
+
+@app.get("/health")
+def health():
+    return {"ok": True}
+
+@app.post("/ask", response_model=AskOut)
+async def ask(body: AskIn, llm: LLM = Depends(get_llm)):
+    context = search(body.question)
+    if not context:
+        raise HTTPException(status_code=404, detail="Nothing found for this question")
+    answer = await llm.answer(body.question, context)
+    return AskOut(answer=answer, sources=context)
+
+@app.post("/ask/stream")
+async def ask_stream(body: AskIn):
+    context = search(body.question)
+    client = AsyncAnthropic()
+
+    async def events():
+        async with client.messages.stream(
+            model="claude-haiku-5-5",
+            max_tokens=1000,
+            messages=[{"role": "user", "content": "\n".join(context) + "\n\n" + body.question}],
+        ) as stream:
+            async for text in stream.text_stream:
+                yield f"data: {text}\n\n"          # Server-Sent Events format
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(events(), media_type="text/event-stream")
+</code></pre>
+<p><strong>Tests</strong> (no real AI call, no cost):</p>
+<pre><code># test_app.py - run: pytest -q
+from fastapi.testclient import TestClient
+
+from app import app, get_llm
+
+class FakeLLM:
+    async def answer(self, question, context):
+        return "Fee is Rs 400."
+
+app.dependency_overrides[get_llm] = lambda: FakeLLM()   # like overrideProvider in NestJS tests
+client = TestClient(app)
+
+def test_health():
+    assert client.get("/health").json() == {"ok": True}
+
+def test_ask_returns_answer_and_sources():
+    res = client.post("/ask", json={"question": "What is the consultation fee?"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["answer"] == "Fee is Rs 400."
+    assert "Consultation fee is Rs 400." in body["sources"][0]
+
+def test_validation_error_for_short_question():
+    res = client.post("/ask", json={"question": "hi"})
+    assert res.status_code == 422                       # Pydantic rejected it
+
+def test_404_when_nothing_matches():
+    res = client.post("/ask", json={"question": "xyz qqq www"})
+    assert res.status_code == 404
+</code></pre>
+<ul>
+<li>Run it: <code>uv run uvicorn app:app --reload</code>, then try it from <code>http://localhost:8000/docs</code>.</li>
+<li>The keyword <code>search()</code> is a toy. In a real app, replace it with pgvector/Qdrant hybrid search (Level 9).</li>
+<li><code>async def</code> + <code>AsyncAnthropic</code> keeps the server free while waiting for the AI (like <code>await fetch</code> in Node).</li>
+</ul>
+
+<h2>8. Database in Python (quick map)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Node</th><th>Python</th></tr></thead>
+<tbody>
+<tr><td>TypeORM / Prisma</td><td><strong>SQLAlchemy 2</strong> (most used) or <strong>SQLModel</strong> (SQLAlchemy + Pydantic, by the FastAPI author)</td></tr>
+<tr><td>TypeORM migrations</td><td><strong>Alembic</strong></td></tr>
+<tr><td><code>pg</code> driver</td><td><code>asyncpg</code> (async) or <code>psycopg</code></td></tr>
+<tr><td>pgvector with TypeORM raw SQL</td><td><code>pgvector</code> Python package (adds a Vector column type to SQLAlchemy)</td></tr>
+<tr><td>ioredis</td><td><code>redis</code> (has <code>redis.asyncio</code>)</td></tr>
+<tr><td>axios / fetch</td><td><code>httpx</code> (sync + async), <code>requests</code> (sync only)</td></tr>
+<tr><td>dotenv / ConfigModule</td><td><code>pydantic-settings</code> (typed settings from env)</td></tr>
+</tbody></table></div>
+
+<h2>9. Project layout (like a Nest module structure)</h2>
+<pre><code>clinic-ai/
+  pyproject.toml
+  app/
+    main.py          # FastAPI() + include routers (like main.ts + app.module.ts)
+    config.py        # pydantic-settings
+    routers/
+      ask.py         # APIRouter, like a controller
+    services/
+      llm.py         # Claude calls, like a provider
+      search.py      # vector / keyword search
+    models.py        # Pydantic request/response models (DTOs)
+    db.py            # SQLAlchemy engine + get_db dependency
+  tests/
+    test_ask.py
+</code></pre>
+
+<h2>10. 3-week practice plan (1 hour a day)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Week</th><th>Do this</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Python basics from section 3 + 15–20 easy problems in Python (strings, lists, dicts). Read one small open-source AI script a day.</td></tr>
+<tr><td>2</td><td>Build the API in section 7 yourself, then add: a Postgres + pgvector search, <code>pydantic-settings</code>, a <code>/documents</code> upload route.</td></tr>
+<tr><td>3</td><td>Add tests, a Dockerfile (Level 12), and 10 eval questions. Push to GitHub with a clear README. This becomes a resume line.</td></tr>
+</tbody></table></div>
+<hr>
+
+<h2>Interview questions (answer out loud)</h2>
+<ol>
+<li>What is a virtual environment and why do you need one?</li>
+<li>List comprehension vs map/filter: show both.</li>
+<li>What is the mutable default argument bug?</li>
+<li>Difference between <code>==</code> and <code>is</code>?</li>
+<li>How does FastAPI validate a request body? What status code do you get on bad input?</li>
+<li>What does <code>Depends</code> do? How do you replace a dependency in tests?</li>
+<li><code>async def</code> vs <code>def</code> routes in FastAPI: when does each block the server?</li>
+<li>How would you stream an LLM answer from FastAPI to the browser?</li>
+</ol>
+<h2>Quiz</h2>
+<ol>
+<li>Python version of <code>users.filter(u =&gt; u.active).map(u =&gt; u.name)</code>? → <em><code>[u["name"] for u in users if u["active"]]</code></em></li>
+<li>Your async FastAPI route calls <code>requests.get()</code> and the whole API slows down under load. Why? → <em><code>requests</code> is blocking; inside <code>async def</code> it blocks the event loop. Use <code>httpx.AsyncClient</code>.</em></li>
+<li>A request sends <code>{"question": "hi"}</code> to the API above. Status? → <em>422, because <code>min_length=3</code>.</em></li>
+<li>Where does Swagger live in FastAPI? → <em><code>/docs</code>, generated automatically.</em></li>
+</ol>
+</div>
+</body>
+</html>

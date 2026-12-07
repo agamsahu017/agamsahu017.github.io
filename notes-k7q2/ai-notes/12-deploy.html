@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Level 12: Deploying AI Apps (Docker, CI/CD, AWS Bedrock)</title>
+<link rel="stylesheet" href="../notes.css">
+<style>blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--boxline);background:var(--box);border-radius:6px}blockquote p{margin:4px 0}table{display:block;overflow-x:auto}</style>
+</head>
+<body>
+<nav class="top"><a href="../index.html">← All notes</a><a href="index.html">AI notes home</a></nav>
+<div lang="en">
+<h1>Level 12: Deploying AI Apps (Docker, CI/CD, AWS Bedrock)</h1>
+<p class="muted">English only. Uses the FastAPI app from <a href="11-python-fastapi.html">Level 11</a>. The YAML files were checked with a parser and the Bedrock code was checked against the AWS API shape (Python and Node). Docker was not installed on the test machine, so the Dockerfiles were not built there.</p>
+<h2>In one line</h2>
+<blockquote>
+<p>Pack the app into a <strong>Docker image</strong> → a <strong>CI/CD pipeline</strong> tests it on every PR and, on merge, builds the image, pushes it to a <strong>registry</strong> and deploys it → in production, keys live in a <strong>secrets manager</strong>, not in the image → on AWS, <strong>Bedrock</strong> lets you call Claude and other models with <strong>IAM roles instead of API keys</strong>, billed to the company's AWS account.</p>
+</blockquote>
+<hr>
+
+<h2>1. The big picture</h2>
+<pre><code>git push → CI: lint + tests + small AI eval
+         → build Docker image → push to registry (GHCR / ECR)
+         → deploy: server pulls the new image and restarts
+         → health check passes? keep it : roll back
+</code></pre>
+<p class="example"><b>Example:</b> a tiffin service. Docker image = a sealed tiffin (same food every time, works in any office). Registry = the kitchen's shelf of ready tiffins. CI/CD = the kitchen checklist: taste-test first, pack, label, send the delivery boy. Roll back = send yesterday's good tiffin if today's tastes wrong.</p>
+
+<h2>2. Docker basics (with your Node knowledge)</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Word</th><th>Simple meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Image</strong></td><td>A packed, read-only snapshot: OS files + runtime + your code + dependencies</td></tr>
+<tr><td><strong>Container</strong></td><td>A running copy of an image (you can run 5 containers from 1 image)</td></tr>
+<tr><td><strong>Dockerfile</strong></td><td>The recipe to build the image</td></tr>
+<tr><td><strong>Layer cache</strong></td><td>Each step is cached. Copy <code>package.json</code> and install <em>before</em> copying code, so code changes don't reinstall everything.</td></tr>
+<tr><td><strong>Multi-stage build</strong></td><td>Build in one stage (with dev tools), copy only the output into a small final image</td></tr>
+<tr><td><strong>.dockerignore</strong></td><td>Like .gitignore: keep <code>node_modules</code>, <code>.env</code>, <code>.git</code> out of the image</td></tr>
+<tr><td><strong>Registry</strong></td><td>Where images are stored: Docker Hub, GitHub (GHCR), AWS (ECR)</td></tr>
+<tr><td><strong>Compose</strong></td><td>One file to run several containers together (API + Postgres + Redis) on your laptop or a single server</td></tr>
+</tbody></table></div>
+<p><strong>Dockerfile for the FastAPI app:</strong></p>
+<pre><code># Dockerfile (Python / FastAPI)
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt   # cached unless requirements change
+COPY . .
+USER nobody                                           # don't run as root
+EXPOSE 8000
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+</code></pre>
+<p><strong>Dockerfile for a NestJS app (multi-stage):</strong></p>
+<pre><code># Dockerfile (Node / NestJS)
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev                 # no dev dependencies in production
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 3000
+CMD ["node", "dist/main.js"]
+</code></pre>
+<p><strong>Run the whole stack locally (API + Postgres with pgvector + Redis):</strong></p>
+<pre><code># compose.yml - run the whole stack locally: docker compose up
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env                # ANTHROPIC_API_KEY etc. Never baked into the image.
+    depends_on:
+      - db
+      - redis
+  db:
+    image: pgvector/pgvector:pg17 # Postgres with pgvector already installed
+    environment:
+      POSTGRES_PASSWORD: localdev
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+volumes:
+  dbdata:
+</code></pre>
+<p><strong>Rules:</strong></p>
+<ul>
+<li><strong>Never put secrets in the image</strong> (no <code>COPY .env</code>, no <code>ENV ANTHROPIC_API_KEY=...</code>). Anyone who pulls the image can read them. Pass them at run time.</li>
+<li>One process per container. Pin versions (<code>python:3.12-slim</code>, not <code>latest</code>).</li>
+<li>Add a <code>/health</code> route so the platform knows when the app is ready.</li>
+</ul>
+<p>🎤 <em>"I build small images with multi-stage builds and good layer caching, run as a non-root user, keep secrets out of the image and inject them at run time, and expose a health endpoint."</em></p>
+
+<h2>3. CI/CD with GitHub Actions</h2>
+<p>You already know Jenkins from work. GitHub Actions is the same idea, written as YAML inside the repo.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Jenkins</th><th>GitHub Actions</th></tr></thead>
+<tbody>
+<tr><td>Jenkinsfile</td><td><code>.github/workflows/*.yml</code></td></tr>
+<tr><td>Stage</td><td>Job (jobs run in parallel unless <code>needs:</code> is set)</td></tr>
+<tr><td>Step / sh</td><td>Step: <code>run:</code> or <code>uses:</code> (a ready-made action)</td></tr>
+<tr><td>Credentials</td><td>Repository / environment <strong>secrets</strong></td></tr>
+<tr><td>Agent</td><td>Runner (<code>ubuntu-latest</code>)</td></tr>
+</tbody></table></div>
+<pre><code># .github/workflows/ci-cd.yml
+name: ci-cd
+
+on:
+  pull_request:            # every PR: test only
+  push:
+    branches: [main]       # merge to main: test, build, deploy
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -q                      # unit tests + a small AI eval set
+
+  deploy:
+    needs: test                             # runs only if tests passed
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          push: true
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+      - name: Tell the server to pull the new image
+        run: curl -fsS -X POST "${{ secrets.DEPLOY_HOOK_URL }}"
+</code></pre>
+<ul>
+<li><code>DEPLOY_HOOK_URL</code> is a stand-in: most platforms (Render, Railway, Coolify) give a deploy hook URL. On AWS you would update the ECS service or App Runner instead.</li>
+<li>Action versions (<code>@v4</code>, <code>@v6</code>) move over time; check the latest major version when you set it up.</li>
+<li><strong>AI-specific step:</strong> run a small eval set (10–30 questions) in CI. If the pass rate drops after a prompt or model change, the merge is blocked, like a failing unit test.</li>
+<li>Use <strong>environments</strong> (staging, production) with manual approval before production, like UAT sign-off.</li>
+</ul>
+<p>🎤 <em>"On every PR the pipeline runs lint, tests and a small LLM eval set. On merge to main it builds a Docker image tagged with the commit SHA, pushes it to the registry and deploys, with a health check and an easy rollback to the previous tag."</em></p>
+
+<h2>4. Where to deploy</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Option</th><th>Good for</th><th>Watch out</th></tr></thead>
+<tbody>
+<tr><td>Cloudflare Workers (what Kodivo uses)</td><td>Small APIs, edge, very cheap, KV / Vectorize / Workers AI built in</td><td>Not Docker; JS/TS only (Python support is limited); CPU time limits</td></tr>
+<tr><td>Render / Railway / Fly.io</td><td>Docker apps with almost no DevOps</td><td>Costs grow with scale</td></tr>
+<tr><td>One VM (EC2 / Lightsail / DigitalOcean) + Docker Compose</td><td>Cheapest full control, MVPs</td><td>You handle updates, backups, HTTPS</td></tr>
+<tr><td>AWS App Runner / ECS Fargate</td><td>Production on AWS, auto-scaling, IAM roles</td><td>More setup (VPC, load balancer)</td></tr>
+<tr><td>AWS Lambda</td><td>Spiky, short jobs</td><td>Timeouts and cold starts; awkward for long streaming answers</td></tr>
+<tr><td>Kubernetes (EKS)</td><td>Big teams, many services</td><td>Overkill for a small AI app</td></tr>
+</tbody></table></div>
+<p><strong>Streaming gotcha:</strong> load balancers close quiet connections (AWS ALB default idle timeout is 60 seconds). For long SSE answers, send a small keep-alive comment line every 15–20 seconds or raise the idle timeout. Also turn off response buffering in Nginx (<code>proxy_buffering off</code>) for SSE.</p>
+
+<h2>5. AWS Bedrock</h2>
+<p><strong>What it is:</strong> AWS's managed service to call foundation models (Anthropic Claude, Meta Llama, Amazon Nova, Mistral and others) from inside your AWS account.</p>
+<p><strong>Why companies (banks, GCCs, big Indian IT clients) pick it:</strong></p>
+<ul>
+<li><strong>No separate vendor key:</strong> access is controlled with <strong>IAM roles</strong>, like S3 or DynamoDB.</li>
+<li><strong>One AWS bill</strong>, existing contracts and credits.</li>
+<li><strong>Data control:</strong> pick the region (e.g. Mumbai, <code>ap-south-1</code>, when the model is offered there), private network access (VPC endpoints), CloudTrail audit logs.</li>
+<li>Extras: <strong>Knowledge Bases</strong> (managed RAG), <strong>Guardrails</strong> (content filters, PII masking), <strong>Agents</strong>, model evaluation.</li>
+</ul>
+<p><strong>Steps:</strong></p>
+<ol>
+<li>In the Bedrock console, check which models are available in your region and enable access if asked.</li>
+<li>Give the app's IAM role permission <code>bedrock:InvokeModel</code> (and <code>bedrock:InvokeModelWithResponseStream</code> for streaming) on that model only.</li>
+<li>Copy the <strong>model ID or inference profile ID</strong> from the console. Bedrock IDs are different from the direct API names, so don't guess them.</li>
+<li>Call it with the <strong>Converse API</strong>: one request format for every model on Bedrock.</li>
+</ol>
+<p><strong>Python (boto3):</strong></p>
+<pre><code># bedrock_ask.py - call a model on AWS Bedrock with the Converse API.
+# No API key: the app uses the IAM role of the server (or your AWS CLI login locally).
+import boto3
+
+bedrock = boto3.client("bedrock-runtime", region_name="ap-south-1")  # Mumbai
+
+MODEL_ID = "&lt;model or inference profile id from the Bedrock console&gt;"
+
+def ask(question: str) -&gt; str:
+    res = bedrock.converse(
+        modelId=MODEL_ID,
+        system=[{"text": "You are a polite clinic receptionist. Keep answers short."}],
+        messages=[{"role": "user", "content": [{"text": question}]}],
+        inferenceConfig={"maxTokens": 500, "temperature": 0},
+    )
+    usage = res["usage"]
+    print("tokens:", usage["inputTokens"], "+", usage["outputTokens"])
+    return res["output"]["message"]["content"][0]["text"]
+</code></pre>
+<p><strong>Node (AWS SDK v3):</strong></p>
+<pre><code>import { BedrockRuntimeClient, ConverseCommand } from "@aws-sdk/client-bedrock-runtime";
+
+const client = new BedrockRuntimeClient({ region: "ap-south-1" }); // uses IAM role / AWS CLI login
+
+export async function ask(question) {
+  const res = await client.send(new ConverseCommand({
+    modelId: process.env.BEDROCK_MODEL_ID, // from the Bedrock console
+    system: [{ text: "You are a polite clinic receptionist. Keep answers short." }],
+    messages: [{ role: "user", content: [{ text: question }] }],
+    inferenceConfig: { maxTokens: 500, temperature: 0 },
+  }));
+  return res.output.message.content[0].text;
+}
+</code></pre>
+<ul>
+<li>Streaming: <code>converse_stream</code> (Python) / <code>ConverseStreamCommand</code> (Node).</li>
+<li>Tool calling works through Converse too (<code>toolConfig</code>), so the same agent code can switch models.</li>
+<li>Same idea on other clouds: <strong>Azure AI Foundry</strong> (see your AI-901 notes) and <strong>Google Vertex AI</strong>.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead><tr><th></th><th>Direct API (Anthropic / OpenAI)</th><th>Bedrock</th></tr></thead>
+<tbody>
+<tr><td>Auth</td><td>API key</td><td>IAM role</td></tr>
+<tr><td>Billing</td><td>Vendor account</td><td>AWS bill</td></tr>
+<tr><td>Newest features</td><td>Usually first</td><td>Sometimes a little later</td></tr>
+<tr><td>Best for</td><td>Startups, quick builds</td><td>Companies already on AWS, strict data rules</td></tr>
+</tbody></table></div>
+<p>🎤 <em>"Bedrock lets us call Claude and other models inside our AWS account using IAM roles instead of API keys, with regional control, VPC endpoints and CloudTrail. I use the Converse API so switching models is a config change."</em></p>
+
+<h2>6. Production checklist for an AI service</h2>
+<ol>
+<li><strong>Secrets</strong> in AWS Secrets Manager / SSM / platform secrets. Different keys for dev, staging, prod.</li>
+<li><strong>Health check</strong> route and rolling deploys with automatic rollback.</li>
+<li><strong>Timeouts</strong> on every AI call, retries with backoff, a fallback reply.</li>
+<li><strong>Rate limits</strong> per user and a <strong>daily cost cap</strong>; <strong>AWS Budgets</strong> alert for spend.</li>
+<li><strong>Logs and metrics</strong>: request id, model, tokens, cost, latency, errors. No full personal data in logs.</li>
+<li><strong>Auto-scaling</strong> on CPU or request count; long jobs go to a queue + worker.</li>
+<li><strong>Database</strong> backups (and pgvector indexes rebuilt after big imports).</li>
+<li><strong>Eval set</strong> runs in CI before every deploy.</li>
+</ol>
+<hr>
+
+<h2>Interview questions (answer out loud)</h2>
+<ol>
+<li>Image vs container? What is a multi-stage build and why use it?</li>
+<li>How do you keep secrets out of Docker images?</li>
+<li>Walk me through your CI/CD pipeline from PR to production.</li>
+<li>How would you add AI evals to a CI pipeline?</li>
+<li>Where would you deploy a small FastAPI + Postgres AI app, and why?</li>
+<li>Why do SSE streams break behind a load balancer, and how do you fix it?</li>
+<li>What is AWS Bedrock? Why would a company use it instead of the direct API?</li>
+<li>What is the Converse API?</li>
+</ol>
+<h2>Quiz</h2>
+<ol>
+<li>Your image is 1.4 GB and rebuilds take 6 minutes after every code change. Two fixes? → <em>Copy the dependency file and install before copying code (layer cache); multi-stage build with a slim base image.</em></li>
+<li>A teammate added <code>COPY .env .</code> to the Dockerfile. Problem? → <em>The keys are now inside the image for anyone who pulls it. Remove it, add .env to .dockerignore, inject secrets at run time, and rotate the keys.</em></li>
+<li>The app on ECS gets <code>AccessDeniedException</code> from Bedrock. First check? → <em>The task's IAM role lacks <code>bedrock:InvokeModel</code> for that model/region, or model access isn't enabled in that region.</em></li>
+<li>Streaming answers cut off after exactly 60 seconds in production. Why? → <em>Load balancer idle timeout. Send keep-alives or raise the timeout.</em></li>
+</ol>
+</div>
+</body>
+</html>
