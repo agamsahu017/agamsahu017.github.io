@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Google Review Reply Generator (Hindi &amp; English) | Kodivo</title>
+  <meta name="description" content="Free AI tool for business owners: paste a Google review and get 3 polite reply options in English, Hindi or Hinglish, plus a tip on what to fix." />
+  <link rel="canonical" href="https://kodivo.in/google-review-reply.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kodivo" />
+  <meta property="og:url" content="https://kodivo.in/google-review-reply.html" />
+  <meta property="og:title" content="AI Google Review Reply: 3 replies in 5 seconds | Kodivo" />
+  <meta property="og:description" content="Paste a review, get polite replies in English, Hindi or Hinglish. For restaurants, clinics, salons, coaching and shops." />
+  <meta property="og:image" content="https://kodivo.in/assets/og-image.jpg?v=5" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="demo.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"AI Google Review Reply Generator","url":"https://kodivo.in/google-review-reply.html","applicationCategory":"BusinessApplication","operatingSystem":"Any","inLanguage":["en","hi"],"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"provider":{"@type":"Organization","name":"Kodivo","url":"https://kodivo.in/"}}
+  </script>
+  <style>
+    .rr-wrap { max-width: 900px; margin: 0 auto; }
+    .card.rr-form:hover, .card.rr-card:hover { transform: none; }
+    .rr-form { display: grid; gap: 14px; }
+    .rr-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .rr-form label { font-size: 0.8rem; color: var(--muted); font-weight: 600; display: grid; gap: 4px; }
+    .rr-in { font: inherit; font-size: 15px; width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); box-sizing: border-box; }
+    .rr-in:focus { outline: none; border-color: var(--primary); }
+    textarea.rr-in { min-height: 110px; resize: vertical; }
+    .stars { display: flex; gap: 4px; }
+    .stars button { font-size: 1.6rem; line-height: 1; background: none; border: 0; cursor: pointer; color: #d1d5db; padding: 2px; }
+    .stars button.on { color: #f59e0b; }
+    .rr-samples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .rr-status { min-height: 1.4em; color: var(--muted); font-size: 0.95rem; }
+    .rr-status.err { color: #dc2626; font-weight: 600; }
+    .rr-out { display: grid; gap: 14px; margin-top: 20px; }
+    .rr-card { padding: 18px; }
+    .rr-card h3 { margin: 0 0 8px; font-size: 1.02rem; }
+    .chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 0.8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--bg-alt); border: 1px solid var(--border); }
+    .chip.positive { background: color-mix(in srgb, #16a34a 14%, var(--surface)); border-color: #16a34a; }
+    .chip.mixed { background: color-mix(in srgb, #d97706 14%, var(--surface)); border-color: #d97706; }
+    .chip.negative, .chip.alert { background: color-mix(in srgb, #dc2626 14%, var(--surface)); border-color: #dc2626; }
+    .reply { white-space: pre-wrap; line-height: 1.6; margin: 0 0 10px; }
+    .rr-tip { border-left: 4px solid var(--primary); }
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: -4px; margin-right: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 700px) { .rr-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo"><span class="logo-badge">K</span> Kodivo</a>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+        <a class="btn btn-outline btn-sm" href="demo.html">🤖 Chatbot demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section demo-page">
+    <div class="container rr-wrap">
+      <div class="section-head">
+        <span class="eyebrow">Live Demo · For every local business</span>
+        <h1>AI Google Review Reply ⭐</h1>
+        <p>Replying to every Google review helps you rank higher on Google Maps, but it takes time. Paste a review and get <b>3 polite replies</b> in the customer's language (English, Hindi or Hinglish), plus a tip on what to fix.</p>
+      </div>
+
+      <form class="card rr-form" id="form">
+        <div class="rr-samples">
+          <span class="muted">Try a sample:</span>
+          <button type="button" class="btn btn-outline btn-sm" data-s="0">🍽️ Happy café customer (Hinglish)</button>
+          <button type="button" class="btn btn-outline btn-sm" data-s="1">🩺 Angry clinic review</button>
+          <button type="button" class="btn btn-outline btn-sm" data-s="2">💇 Salon, mixed (Hindi)</button>
+        </div>
+        <div class="rr-grid">
+          <label>Business type
+            <select class="rr-in" id="type">
+              <option>Restaurant / Café</option><option>Clinic / Doctor</option><option>Coaching / School</option><option>Salon / Spa</option><option>Gym / Fitness</option><option>Shop / Retail</option><option>Hotel / Banquet</option><option>Real estate</option><option>Other service</option>
+            </select>
+          </label>
+          <label>Business name
+            <input class="rr-in" id="name" maxlength="60" placeholder="e.g. Zaika House Café" />
+          </label>
+          <label>Reply tone
+            <select class="rr-in" id="tone"><option value="warm">Warm &amp; friendly</option><option value="professional">Professional</option></select>
+          </label>
+        </div>
+        <div class="rr-starbox"><span class="muted" style="font-size:0.8rem;font-weight:600">Stars the customer gave</span>
+          <div class="stars" id="stars" role="radiogroup" aria-label="Stars">
+            <button type="button" data-v="1" aria-label="1 star">★</button><button type="button" data-v="2" aria-label="2 stars">★</button><button type="button" data-v="3" aria-label="3 stars">★</button><button type="button" data-v="4" aria-label="4 stars">★</button><button type="button" data-v="5" aria-label="5 stars">★</button>
+          </div>
+        </div>
+        <label>The review
+          <textarea class="rr-in" id="review" maxlength="1500" placeholder="Paste the customer's review here…" required></textarea>
+        </label>
+        <button class="btn btn-primary" id="go" type="submit">✨ Write replies</button>
+        <div class="rr-status" id="status" role="status" aria-live="polite"></div>
+        <p class="demo-note">Demo: 15 reviews per day. Read the reply before posting it. What you paste is not stored.</p>
+      </form>
+
+      <div class="rr-out" id="out" hidden>
+        <div class="card rr-card">
+          <h3>📊 What the customer is saying</h3>
+          <div class="chips-row" id="chips"></div>
+        </div>
+        <div id="replies" class="rr-out" style="margin-top:0"></div>
+        <div class="card rr-card rr-tip">
+          <h3>💡 Tip for the owner</h3>
+          <p id="tip" style="margin:0"></p>
+        </div>
+      </div>
+
+      <div class="card status-card">
+        <h3>What works today, and what comes next</h3>
+        <div class="status-cols">
+          <div>
+            <h4>✅ Working now <span class="muted">(try it above)</span></h4>
+            <ul class="ticks">
+              <li>3 reply options in <b>English, Hindi or Hinglish</b></li>
+              <li>Mentions what the customer actually said</li>
+              <li>Angry reviews: calm apology, takes it offline</li>
+              <li>Never promises refunds, never asks to change the rating</li>
+              <li>Flags fake or abusive reviews, tip on what to fix</li>
+            </ul>
+          </div>
+          <div>
+            <h4>🛠 Next, built for your business</h4>
+            <ul class="ticks next-list">
+              <li>Connects to your <b>Google Business Profile</b>: new reviews come in by themselves</li>
+              <li>You approve on WhatsApp, the reply is posted for you</li>
+              <li>Send a review link to happy customers after each visit</li>
+              <li>Monthly report: rating trend and top complaints</li>
+            </ul>
+          </div>
+        </div>
+        <a class="btn btn-wa btn-block" href="https://wa.me/919235266579?text=Hi%20Kodivo%2C%20I%20tried%20the%20Google%20Review%20Reply%20demo.%20I%20want%20it%20for%20my%20business." target="_blank" rel="noopener">💬 Get this for my business</a>
+        <a class="btn btn-outline btn-block" href="google-business-profile-guide.html" style="margin-top:10px">📍 Free guide: set up your Google Business Profile</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-links"><a href="demo.html">AI Chatbot Demo</a> · <a href="question-paper-generator.html">Question Paper Generator</a> · <a href="bill-reader.html">Bill Reader</a> · <a href="google-business-profile-guide.html">Google Business Profile Guide</a> · <a href="pricing.html">Pricing</a> · <a href="lucknow.html">Lucknow</a> · <a href="delhi-ncr.html">Delhi NCR</a> · <a href="privacy.html">Privacy</a></div>
+    <div class="container footer-address">📍 <a href="https://www.google.com/maps/search/?api=1&amp;query=Plot+No.+33%2C+Vigyan+Khand%2C+Chota+Bharwara%2C+Chinhat%2C+Lucknow+226010" target="_blank" rel="noopener">Plot No. 33, Vigyan Khand, Chota Bharwara, Near Kalpi Traders, Chinhat, Lucknow, Uttar Pradesh 226010</a></div>
+    <div class="container footer-udyam">✅ Kodivo is a proprietorship owned by Reena Gupta · Udyam Registered MSME: UDYAM-UP-50-0317120</div>
+    <div class="container">© <span id="year"></span> Kodivo · Delhi NCR &amp; Lucknow</div>
+  </footer>
+
+  <script src="review.js"></script>
+  <script src="counter.js" defer></script>
+</body>
+</html>

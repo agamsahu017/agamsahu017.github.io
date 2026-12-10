@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Question Paper Generator for Coaching &amp; Schools | Kodivo</title>
+  <meta name="description" content="Free AI question paper generator: pick class, subject and topic, or paste your notes, and get MCQs with answer key in English or Hindi. Print or save as PDF." />
+  <link rel="canonical" href="https://kodivo.in/question-paper-generator.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kodivo" />
+  <meta property="og:url" content="https://kodivo.in/question-paper-generator.html" />
+  <meta property="og:title" content="AI Question Paper Generator: MCQs + answer key in 30 seconds | Kodivo" />
+  <meta property="og:description" content="For coaching institutes and schools in Lucknow &amp; Delhi NCR. English or Hindi, print-ready." />
+  <meta property="og:image" content="https://kodivo.in/assets/og-image.jpg?v=5" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="demo.css" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"WebApplication","name":"AI Question Paper Generator","url":"https://kodivo.in/question-paper-generator.html","applicationCategory":"EducationalApplication","operatingSystem":"Any","inLanguage":["en","hi"],"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"provider":{"@type":"Organization","name":"Kodivo","url":"https://kodivo.in/"}}
+  </script>
+  <style>
+    .qp-wrap { max-width: 980px; margin: 0 auto; }
+    .card.qp-form:hover, .card.qp-out:hover { transform: none; }
+    .qp-form { display: grid; gap: 14px; }
+    .qp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .qp-form label { font-size: 0.8rem; color: var(--muted); font-weight: 600; display: grid; gap: 4px; }
+    .qp-in { font: inherit; font-size: 15px; width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); box-sizing: border-box; }
+    .qp-in:focus { outline: none; border-color: var(--primary); }
+    textarea.qp-in { min-height: 110px; resize: vertical; }
+    .qp-samples { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .qp-status { min-height: 1.4em; color: var(--muted); font-size: 0.95rem; }
+    .qp-status.err { color: #dc2626; font-weight: 600; }
+    .qp-out { margin-top: 20px; }
+    .qp-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+    .qp-bar .muted { margin-right: auto; }
+    .paper { background: #fff; color: #111; border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+    .paper h2 { font-size: 1.35rem; text-align: center; margin: 0; color: #111; }
+    .paper .sub { text-align: center; color: #444; margin: 4px 0 6px; font-size: 0.95rem; }
+    .paper .meta { display: flex; justify-content: space-between; border-top: 2px solid #111; border-bottom: 1px solid #111; padding: 6px 0; margin: 12px 0 18px; font-size: 0.9rem; }
+    .paper ol.qs { padding-left: 1.4em; margin: 0; display: grid; gap: 14px; }
+    .paper ol.qs > li { break-inside: avoid; }
+    .paper .q { font-weight: 600; }
+    .paper .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 18px; margin-top: 6px; font-size: 0.95rem; }
+    .paper .opt.right { background: #dcfce7; border-radius: 6px; padding: 0 6px; margin-left: -6px; font-weight: 600; }
+    .paper .exp { font-size: 0.85rem; color: #166534; margin-top: 4px; }
+    .paper .lvl { font-size: 0.7rem; font-weight: 700; color: #6b7280; margin-left: 6px; text-transform: uppercase; }
+    .paper .key { margin-top: 26px; border-top: 1px dashed #999; padding-top: 12px; font-size: 0.95rem; }
+    .paper .key b { margin-right: 4px; }
+    .paper .foot { margin-top: 18px; text-align: center; font-size: 0.75rem; color: #6b7280; }
+    .spinner { display: inline-block; width: 18px; height: 18px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: -4px; margin-right: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (max-width: 760px) { .qp-grid { grid-template-columns: 1fr 1fr; } .paper { padding: 18px; } .paper .opts { grid-template-columns: 1fr; } }
+    @media (max-width: 480px) { .qp-grid { grid-template-columns: 1fr; } }
+    @media print {
+      body * { visibility: hidden; }
+      #paper, #paper * { visibility: visible; }
+      #paper { position: absolute; left: 0; top: 0; width: 100%; border: 0; padding: 0; }
+      .paper .opt.right { background: none; font-weight: normal; }
+      body.print-key .paper .opt.right { font-weight: 700; text-decoration: underline; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="index.html" class="logo"><span class="logo-badge">K</span> Kodivo</a>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode">🌙</button>
+        <a class="btn btn-outline btn-sm" href="demo.html">🤖 Chatbot demo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="section demo-page">
+    <div class="container qp-wrap">
+      <div class="section-head">
+        <span class="eyebrow">Live Demo · For coaching &amp; schools</span>
+        <h1>AI Question Paper Generator 📝</h1>
+        <p>Pick the class, subject and topic, or paste your own notes. Get a ready MCQ test with answer key in <b>English or Hindi</b> in about 30 seconds. Print it or save it as PDF.</p>
+      </div>
+
+      <form class="card qp-form" id="form">
+        <div class="qp-samples">
+          <span class="muted">Try a sample:</span>
+          <button type="button" class="btn btn-outline btn-sm" data-s="0">🔬 Class 10 Science (English)</button>
+          <button type="button" class="btn btn-outline btn-sm" data-s="1">⚡ Class 12 Physics (Hindi)</button>
+          <button type="button" class="btn btn-outline btn-sm" data-s="2">🏛️ Competitive GK (Hindi)</button>
+        </div>
+        <div class="qp-grid">
+          <label>Class / level
+            <select class="qp-in" id="level">
+              <option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option selected>Class 10</option><option>Class 11</option><option>Class 12</option><option>Competitive exam</option><option>Graduation</option>
+            </select>
+          </label>
+          <label>Subject
+            <input class="qp-in" id="subject" maxlength="120" placeholder="e.g. Science" required />
+          </label>
+          <label>Topic / chapter
+            <input class="qp-in" id="topic" maxlength="120" placeholder="e.g. Light: Reflection" required />
+          </label>
+          <label>Language
+            <select class="qp-in" id="language"><option value="en">English</option><option value="hi">हिंदी (Hindi)</option></select>
+          </label>
+          <label>Questions
+            <select class="qp-in" id="count"><option>5</option><option selected>10</option><option>15</option></select>
+          </label>
+          <label>Difficulty
+            <select class="qp-in" id="difficulty"><option value="mixed">Mixed</option><option value="easy">Easy</option><option value="hard">Hard</option></select>
+          </label>
+        </div>
+        <label>Your notes (optional): paste chapter text and questions will come only from it
+          <textarea class="qp-in" id="notes" maxlength="6000" placeholder="Paste up to 6,000 characters of notes or chapter text…"></textarea>
+        </label>
+        <label>Institute name on the paper
+          <input class="qp-in" id="inst" maxlength="60" value="BrightPath Classes (Sample)" />
+        </label>
+        <button class="btn btn-primary" id="go" type="submit">✨ Make question paper</button>
+        <div class="qp-status" id="status" role="status" aria-live="polite"></div>
+        <p class="demo-note">Demo: 5 papers per day. AI can make mistakes, so a teacher should check the paper before using it. What you type is not stored.</p>
+      </form>
+
+      <div class="card qp-out" id="out" hidden>
+        <div class="qp-bar">
+          <span class="muted" id="info"></span>
+          <label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="showKey" checked /> Show answers</label>
+          <button type="button" class="btn btn-outline btn-sm" id="copyBtn">📋 Copy text</button>
+          <button type="button" class="btn btn-primary btn-sm" id="printBtn">🖨️ Print / PDF</button>
+        </div>
+        <div class="paper" id="paper"></div>
+      </div>
+
+      <div class="card status-card">
+        <h3>What works today, and what comes next</h3>
+        <div class="status-cols">
+          <div>
+            <h4>✅ Working now <span class="muted">(try it above)</span></h4>
+            <ul class="ticks">
+              <li>MCQs for Class 6-12, competitive exams and graduation</li>
+              <li><b>English or Hindi</b> (NCERT-style Hindi)</li>
+              <li>From the syllabus, or <b>only from your own notes</b></li>
+              <li>Answer key with a one-line explanation</li>
+              <li>Answers spread across A-D, easy / mixed / hard</li>
+              <li>Print or save as PDF with your institute name</li>
+            </ul>
+          </div>
+          <div>
+            <h4>🛠 Next, built for your institute</h4>
+            <ul class="ticks next-list">
+              <li>Upload chapter PDFs and your old papers</li>
+              <li>Short and long answer questions, marking scheme</li>
+              <li>Question bank saved by chapter, no repeats</li>
+              <li>Online test link with auto marking and result on WhatsApp to parents</li>
+              <li>Your logo, header and paper format</li>
+            </ul>
+          </div>
+        </div>
+        <a class="btn btn-wa btn-block" href="https://wa.me/919235266579?text=Hi%20Kodivo%2C%20I%20tried%20the%20Question%20Paper%20Generator.%20I%20want%20it%20for%20my%20coaching%20%2F%20school." target="_blank" rel="noopener">💬 Get this for my coaching / school</a>
+        <a class="btn btn-outline btn-block" href="docs.html" style="margin-top:10px">📄 Try the Ask your documents demo</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-links"><a href="demo.html">AI Chatbot Demo</a> · <a href="ai-for-coaching-institutes.html">AI for Coaching</a> · <a href="google-review-reply.html">Google Review Reply</a> · <a href="bill-reader.html">Bill Reader</a> · <a href="pricing.html">Pricing</a> · <a href="lucknow.html">Lucknow</a> · <a href="delhi-ncr.html">Delhi NCR</a> · <a href="privacy.html">Privacy</a></div>
+    <div class="container footer-address">📍 <a href="https://www.google.com/maps/search/?api=1&amp;query=Plot+No.+33%2C+Vigyan+Khand%2C+Chota+Bharwara%2C+Chinhat%2C+Lucknow+226010" target="_blank" rel="noopener">Plot No. 33, Vigyan Khand, Chota Bharwara, Near Kalpi Traders, Chinhat, Lucknow, Uttar Pradesh 226010</a></div>
+    <div class="container footer-udyam">✅ Kodivo is a proprietorship owned by Reena Gupta · Udyam Registered MSME: UDYAM-UP-50-0317120</div>
+    <div class="container">© <span id="year"></span> Kodivo · Delhi NCR &amp; Lucknow</div>
+  </footer>
+
+  <script src="paper.js"></script>
+  <script src="counter.js" defer></script>
+</body>
+</html>

@@ -455,3 +455,8 @@ details p { color: var(--muted); margin-top: 10px; }
 .map-wrap iframe { display: block; width: 100%; height: 340px; border: 0; }
 @media (max-width: 900px) { .cards-4 { grid-template-columns: 1fr 1fr; } .contact-wrap { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .cards-4 { grid-template-columns: 1fr; } }
+
+/* Home: free AI demo links */
+.demos-head { margin: 36px 0 0; }
+.demo-links a.mini { color: inherit; text-decoration: none; transition: border-color 0.2s; }
+.demo-links a.mini:hover { border-color: var(--primary); }
