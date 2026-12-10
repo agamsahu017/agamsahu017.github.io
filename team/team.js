@@ -164,7 +164,8 @@
   // ---------- admin ----------
   document.querySelectorAll("#adminView .tab").forEach((t) => t.addEventListener("click", () => {
     document.querySelectorAll("#adminView .tab").forEach((x) => x.classList.toggle("active", x === t));
-    ["day", "month", "enquiries", "leads", "people"].forEach((k) => $("tab-" + k).classList.toggle("hidden", k !== t.dataset.tab));
+    ["day", "month", "enquiries", "leads", "certs", "people"].forEach((k) => $("tab-" + k).classList.toggle("hidden", k !== t.dataset.tab));
+    if (t.dataset.tab === "certs") act(null, loadCerts);
     if (t.dataset.tab === "enquiries") act(null, loadEnquiries);
     if (t.dataset.tab === "day") act(null, loadAdminDay);
     if (t.dataset.tab === "month") act(null, loadAdminMonth);
@@ -215,6 +216,43 @@
   });
   $("enqSearch").addEventListener("input", () => { clearTimeout(enqTimer); enqTimer = setTimeout(() => act(null, loadEnquiries), 350); });
   $("enqKind").addEventListener("change", () => act(null, loadEnquiries));
+
+  // ---------- certificates (admin) ----------
+  let certTimer;
+  async function loadCerts() {
+    const data = await api("/api/admin/certificates?q=" + encodeURIComponent($("certSearch").value.trim()));
+    $("certTotal").textContent = "(" + data.total + " total)";
+    const rows = data.certificates.map((c) => `<tr>
+      <td><b>${esc(c.id)}</b><div class="small"><a href="../verify.html?id=${encodeURIComponent(c.id)}" target="_blank" rel="noopener">Open verify page ↗</a></div></td>
+      <td>${esc(c.name)}<div class="small muted">${esc(c.college || "")}</div></td>
+      <td>${esc(c.course)}<div class="small muted">${esc(c.type)} · issued ${esc(c.issued)}</div></td>
+      <td>${c.status === "revoked" ? `<span class="badge b-absent">Cancelled</span><div class="small muted">${esc(c.revoked_reason || "")}</div>` : '<span class="badge b-present">Valid</span>'}</td>
+      <td><button class="link-btn" data-cert="${esc(c.id)}" data-st="${c.status === "revoked" ? "valid" : "revoked"}">${c.status === "revoked" ? "Restore" : "Cancel"}</button></td></tr>`);
+    $("certTable").innerHTML = `<thead><tr><th>ID</th><th>Name</th><th>Course</th><th>Status</th><th></th></tr></thead>
+      <tbody>${rows.join("") || '<tr><td colspan="5" class="muted">No certificates yet. Import a batch above.</td></tr>'}</tbody>`;
+  }
+  $("certSearch").addEventListener("input", () => { clearTimeout(certTimer); certTimer = setTimeout(() => act(null, loadCerts), 350); });
+  $("certTable").addEventListener("click", (e) => {
+    const id = e.target.dataset.cert; if (!id) return;
+    const status = e.target.dataset.st;
+    let reason = "";
+    if (status === "revoked") { reason = prompt("Why are you cancelling " + id + "? (shown on the verify page)"); if (!reason) return; }
+    act(e.target, async () => { await api("/api/admin/certificates/" + encodeURIComponent(id), { method: "PATCH", body: { status, reason } }); await loadCerts(); },
+      status === "revoked" ? "Certificate cancelled." : "Certificate restored.");
+  });
+  $("certImportForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const f = e.currentTarget;
+    let list;
+    try { list = JSON.parse(f.data.value.trim()); } catch { toast("That text isn't valid. Copy it again from the Certificate Maker.", true); return; }
+    if (!Array.isArray(list)) { toast("That text isn't a certificate list. Use \"Copy for import\" in the Certificate Maker.", true); return; }
+    act(f.querySelector("button"), async () => {
+      const r = await api("/api/admin/certificates", { method: "POST", body: { certificates: list } });
+      $("certImportMsg").textContent = `Imported ${r.added}.` + (r.skipped.length ? ` Skipped ${r.skipped.length}: ${r.skipped.slice(0, 5).join(", ")}${r.skipped.length > 5 ? "…" : ""}` : "");
+      if (r.added) f.reset();
+      await loadCerts();
+    }, "Import finished.");
+  });
 
   // ---------- leads (shared) ----------
   const LEAD_STATUS = [["new", "New"], ["contacted", "Contacted"], ["interested", "Interested"], ["meeting", "Meeting booked"], ["quoted", "Quote sent"], ["won", "Won 🎉"], ["lost", "Not interested"]];

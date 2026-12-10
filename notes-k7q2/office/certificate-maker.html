@@ -96,7 +96,7 @@
       <div><label>ID prefix</label><input id="prefix" value="KOD-2026-"></div>
       <div><label>First number</label><input id="start" type="number" min="1" value="1"></div>
     </div>
-    <p class="help" style="margin:8px 0 0">IDs come out like KOD-2026-0001. Next time, start from the number after your last certificate (it is suggested automatically).</p>
+    <p class="help" style="margin:8px 0 0">IDs come out like KOD-2026-0001-7XQ4 (the last 4 characters are a random check code, so IDs can't be guessed). Next time, start from the number after your last certificate (it is suggested automatically).</p>
   </fieldset>
 
   <fieldset><legend>Business &amp; signatures (saved)</legend>
@@ -122,10 +122,10 @@
     <button class="ghost" id="clearSig">Remove saved signatures</button>
   </div>
 
-  <fieldset id="jsonBox" style="display:none"><legend>For the verify page</legend>
-    <p class="help" style="margin:0 0 8px">Send this text to Agam (or paste it inside <code>certificates.json</code> on the website) so the IDs can be checked online.</p>
+  <fieldset id="jsonBox" style="display:none"><legend>Make these certificates verifiable</legend>
+    <p class="help" style="margin:0 0 8px">Copy this text, then open the <b>team portal → 🎓 Certificates → Import</b> and paste it. Until you import, the QR codes will show "No certificate found".</p>
     <textarea id="json" readonly style="min-height:110px;font-family:Consolas,monospace;font-size:12px"></textarea>
-    <div class="btns" style="margin:8px 0 0"><button class="ghost" id="copy">Copy text</button></div>
+    <div class="btns" style="margin:8px 0 0"><button class="ghost" id="copy">Copy for import</button></div>
   </fieldset>
   <p class="help">In the print window choose: <b>Save as PDF</b>, Layout <b>Landscape</b>, Margins <b>None</b>, and tick <b>Background graphics</b>.</p>
 </div>
@@ -199,7 +199,10 @@ $('make').onclick = () => {
   const lines = $('names').value.split('\n').map(l => l.trim()).filter(Boolean);
   if (!lines.length) return alert('Please enter at least one student name.');
   let n = parseInt($('start').value, 10) || 1;
-  rows = lines.map(l => { const [name, ...rest] = l.split(','); return { name: name.trim(), college: rest.join(',').trim(), id: s.prefix + String(n++).padStart(4,'0') }; });
+  // Each ID ends with a random 4-character check code (no 0/O/1/I), so IDs can't be guessed.
+  const CODE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const checkCode = () => Array.from(crypto.getRandomValues(new Uint32Array(4)), (x) => CODE[x % CODE.length]).join('');
+  rows = lines.map(l => { const [name, ...rest] = l.split(','); return { name: name.trim(), college: rest.join(',').trim(), id: s.prefix + String(n++).padStart(4,'0') + '-' + checkCode() }; });
   store.set('next', n);
   $('preview').innerHTML = rows.map(r => '<div class="scale">'+certHTML(r, s)+'</div>').join('');
   document.querySelectorAll('.qr').forEach(el => {
@@ -207,8 +210,8 @@ $('make').onclick = () => {
     else el.innerHTML = '';
   });
   $('out').classList.add('show');
-  const entries = rows.map(r => '  ' + JSON.stringify(r.id) + ': ' + JSON.stringify({ name: r.name, course: s.course, type: s.type, from: s.from, to: s.to, hours: parseFloat(s.hours) || null, issued: s.issued }));
-  $('json').value = entries.join(',\n');
+  $('json').value = JSON.stringify(rows.map(r => ({ id: r.id, name: r.name, college: r.college, course: s.course, type: s.type, mode: s.mode,
+    from: s.from, to: s.to, hours: parseFloat(s.hours) || null, grade: s.grade, issued: s.issued })), null, 1);
   $('jsonBox').style.display = 'block';
   requestAnimationFrame(fit);
   $('out').scrollIntoView({ behavior: 'smooth' });

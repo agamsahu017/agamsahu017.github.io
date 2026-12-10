@@ -122,6 +122,7 @@
         <button class="tab" data-tab="month" type="button">📊 Monthly</button>
         <button class="tab" data-tab="enquiries" type="button">📥 Enquiries</button>
         <button class="tab" data-tab="leads" type="button">📇 Leads</button>
+        <button class="tab" data-tab="certs" type="button">🎓 Certificates</button>
         <button class="tab" data-tab="people" type="button">👥 People</button>
       </div>
 
@@ -164,6 +165,34 @@
         </div>
       </div>
       <div id="tab-leads" class="tab-body hidden"></div>
+
+      <div id="tab-certs" class="tab-body hidden">
+        <div class="grid2">
+          <div class="panel">
+            <h2>Import certificates</h2>
+            <p class="small muted">In the Certificate Maker, click <b>Make certificates</b>, then <b>Copy for import</b>, and paste it here. Only imported certificates pass the QR check.</p>
+            <form id="certImportForm" class="stack">
+              <label>Certificates (from the Certificate Maker)<textarea name="data" rows="7" placeholder='[ { "id": "KOD-2026-0001-7XQ4", "name": "…", … } ]'></textarea></label>
+              <button class="btn btn-primary" type="submit">Import</button>
+            </form>
+            <p id="certImportMsg" class="small muted"></p>
+          </div>
+          <div class="panel">
+            <h2>How verification works</h2>
+            <ul class="small muted" style="padding-left:18px;display:grid;gap:6px">
+              <li>Each certificate's QR opens kodivo.in/verify.html with its ID.</li>
+              <li>The page asks the server about that one ID only. The full list is never public.</li>
+              <li>The last 4 characters of an ID are a random check code, so IDs can't be guessed.</li>
+              <li><b>Cancel</b> a certificate issued by mistake: the verify page then shows it as cancelled, with your reason.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2>Issued certificates <span id="certTotal" class="small muted"></span></h2>
+            <input id="certSearch" type="search" placeholder="Search ID, name, course, college…" style="max-width:320px" /></div>
+          <div class="table-wrap"><table class="tbl" id="certTable"></table></div>
+        </div>
+      </div>
 
       <div id="tab-people" class="tab-body hidden">
         <div class="grid2">
