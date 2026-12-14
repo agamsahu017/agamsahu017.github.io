@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kodivo — my questions &amp; answers (revision notes)</title>
+<link rel="stylesheet" href="notes.css">
+<style>input[type=checkbox]{margin-right:6px} li:has(> input[type=checkbox]){list-style:none}</style>
+</head>
+<body>
+<nav class="top"><a href="index.html">← All notes</a><a href="office/Kodivo-QA-Notes.pdf">PDF ↓</a></nav>
+<h1>Kodivo — my questions &amp; answers (revision notes)</h1>
+<p>As of 15 Dec 2026 · Agam Sahu</p>
+<p>Short answers to the Kodivo questions asked between 17 Oct and 15 Dec 2026, collected from all chat tabs. Check here before asking again. Online version (always newest): <a href="https://kodivo.in/notes-k7q2/kodivo-qa.html">https://kodivo.in/notes-k7q2/kodivo-qa.html</a></p>
+<h2>Quick facts</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Business type</td>
+<td>Sole proprietorship, Udyam-registered micro enterprise (MSME). Not a Pvt Ltd, not a DPIIT startup</td>
+</tr>
+<tr>
+<td>Proprietor (legal owner)</td>
+<td>Reena Gupta. Agam Sahu = Co-Founder &amp; Lead Developer (a title, not the owner)</td>
+</tr>
+<tr>
+<td>Udyam number</td>
+<td>UDYAM-UP-50-0317120 (old one in Agam&#39;s name, 0316778, cancelled 1 Dec)</td>
+</tr>
+<tr>
+<td>Address</td>
+<td>Plot No. 33, Vigyan Khand, Chota Bharwara, Chinhat, Lucknow (use exactly the Udyam text everywhere)</td>
+</tr>
+<tr>
+<td>Business bank</td>
+<td>Union Bank account in Reena&#39;s name</td>
+</tr>
+<tr>
+<td>Website</td>
+<td><a href="https://kodivo.in">https://kodivo.in</a> (GitHub Pages, repo agamsahu017/agamsahu017.github.io)</td>
+</tr>
+<tr>
+<td>Domain</td>
+<td>kodivo.in on GoDaddy, bought 27 Nov 2026, renews Nov 2027 at about Rs 899; move to Namecheap before renewal</td>
+</tr>
+<tr>
+<td>Official email</td>
+<td><a href="mailto:info@kodivo.in">info@kodivo.in</a> (Zoho Mail, free plan, live 12 Dec 2026)</td>
+</tr>
+<tr>
+<td>WhatsApp business number</td>
+<td>+91 92352 66579</td>
+</tr>
+<tr>
+<td>GitHub for Kodivo</td>
+<td>agamsahu017 only. Never the work account agam-trigyn</td>
+</tr>
+<tr>
+<td>AI backend</td>
+<td>Cloudflare Worker kodivo-demo-api (code: kodivo-rag-bot, private repo on agamsahu017)</td>
+</tr>
+<tr>
+<td>Team portal</td>
+<td>kodivo.in/team (Worker kodivo-team)</td>
+</tr>
+</tbody></table></div>
+<h2>Business and legal</h2>
+<p>Kodivo can legally work, hire and invoice today with just Udyam; GST and other registrations come only at the limits below.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Short answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Is Kodivo a startup or a company?</td>
+<td>Neither, legally. It is a proprietorship + MSME. Fine to say &quot;new business&quot; or &quot;AI-first software studio&quot;. Never write &quot;Pvt Ltd&quot; or &quot;company&quot; on invoices, letters or agreements. Become a Pvt Ltd only when you want investors/shares or big corporate clients ask for it</td>
+</tr>
+<tr>
+<td>Who is the founder as per MSME?</td>
+<td>Udyam has no &quot;founder&quot; field. Owner = Reena Gupta. Bank, loan, invoices, offer letters: &quot;Reena Gupta, Proprietor, Kodivo&quot;, and she signs. Agam can use Founder / Co-founder / Tech Lead, but never &quot;Proprietor&quot; or &quot;Owner&quot;</td>
+</tr>
+<tr>
+<td>Do we need GST?</td>
+<td>No. GST is compulsory for services only above Rs 20 lakh turnover a year. Take it earlier only if a big client insists on a GST invoice</td>
+</tr>
+<tr>
+<td>Udyam: documents and fee?</td>
+<td>Free (Rs 0) on udyamregistration.gov.in only; fake sites charge Rs 1,000–2,000. Needs Aadhaar + linked mobile (OTP), PAN, bank account + IFSC, address, email. No uploads</td>
+</tr>
+<tr>
+<td>Can Jan Seva Kendra (CSC) make it faster?</td>
+<td>No. They only fill forms for you; approval takes the same time. The owner must go in person (Aadhaar OTP)</td>
+</tr>
+<tr>
+<td>Do I need Shop Act registration?</td>
+<td>Not now. After the Nov 2025 UP amendment it applies at 20+ employees (confirm once with a CA)</td>
+</tr>
+<tr>
+<td>Can Kodivo hire interns and full-time staff and pay monthly?</td>
+<td>Yes. Udyam + business bank account is enough to start. PF at 20+ staff, ESI at 10+, POSH committee at 10+, no professional tax in UP. Pay by bank/UPI and keep letters + attendance records</td>
+</tr>
+<tr>
+<td>Will my employer find out through PAN or ITR?</td>
+<td>No. The employer can&#39;t see your ITR or Udyam data. Kodivo income goes on Reena&#39;s PAN (ITR-4). Don&#39;t pay yourself from Kodivo; put your own money in as a loan, not a gift</td>
+</tr>
+<tr>
+<td>Is running Kodivo risky for my job?</td>
+<td>The risk is the moonlighting / outside-business clause in your employment contract, not PAN or tax. Keep Kodivo work out of office time, office laptop and employer code</td>
+</tr>
+<tr>
+<td>How to stay safe from legal cases with interns?</td>
+<td>Written offer letter, pay on time by bank/UPI, real training with limited hours, an anti-harassment policy (POSH covers interns), true certificates only, NDA/code ownership with Kodivo. A 30-minute talk with a CA or lawyer (Rs 1,000–3,000) is worth it</td>
+</tr>
+<tr>
+<td>How do I get foreign clients and money with only an Indian bank account?</td>
+<td>An Indian account can legally receive foreign payments (export of services). Find clients on Upwork (pays straight to your bank), Fiverr, LinkedIn (white-label work for agencies), cold email. Get paid via Upwork/Fiverr payout (10–20% fee), Payoneer (1–2%), Skydo (flat fee + FIRA), PayPal (4–5%, costly) or SWIFT. Keep the FIRC/FIRA for every payment. India stays the main income; global = a 90-day test</td>
+</tr>
+<tr>
+<td>Is Udyam UDYAM-UP-50-0317120 genuine?</td>
+<td>Format is valid. Verify yourself: udyamregistration.gov.in → Print/Verify → Verify Udyam Registration Number. Check the name is Kodivo and the owner is Reena Gupta</td>
+</tr>
+</tbody></table></div>
+<h2>Funding and loans</h2>
+<p>Customer money comes first (advances, student fees); CM-YUVA in Reena&#39;s name is the best government option, but only after asking the Lucknow DIC honestly about the existing Udyam.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Short answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What are the ways to get money?</td>
+<td>1) Customer money: 50% advance, student fees before the course, Care plans paid 3–6 months ahead, Upwork/white-label work. 2) A fixed amount from your salary each month. 3) Govt: CM-YUVA, MUDRA, PMEGP. 4) Friends and family through the private pitch page</td>
+</tr>
+<tr>
+<td>Which loans and how much?</td>
+<td>CM-YUVA: up to Rs 5 lakh, interest-free for 4 years, no guarantee. MUDRA Shishu: up to Rs 50k (most realistic for a new business); Kishore Rs 50k–5 lakh. PMEGP: up to Rs 20 lakh for services with 15–25% subsidy, longer process</td>
+</tr>
+<tr>
+<td>Is there any security (collateral)?</td>
+<td>MUDRA and CM-YUVA: no collateral</td>
+</tr>
+<tr>
+<td>What interest rate?</td>
+<td>MUDRA / bank loans about 9–12% a year (public banks lower). Rs 50k for 3 years ≈ Rs 1,600/month EMI, Rs 7–10k total interest. CM-YUVA: interest-free for 4 years</td>
+</tr>
+<tr>
+<td>Is the loan waived if the business makes a loss?</td>
+<td>No. MUDRA&#39;s guarantee protects the bank, not you. Missed EMIs for 90 days → NPA and a damaged CIBIL score for years. Go to the bank before EMIs stop and ask for restructuring</td>
+</tr>
+<tr>
+<td>CM-YUVA: is Reena eligible?</td>
+<td>Likely: age 34 (limit 21–40), UP resident, homemaker is fine, OBC lowers her own contribution. Needs at least 8th pass + a training or skill certificate</td>
+</tr>
+<tr>
+<td>CM-YUVA: Reena&#39;s documents?</td>
+<td>Aadhaar (mobile linked), PAN, UP domicile (Niwas Praman Patra, e-District), education marksheet, training certificate, bank passbook, photo + signature, project report (DPR), supplier quotations, OBC certificate, affidavit if asked. CSC round 1: domicile + income certificate (Rs 30–50 each, 7–15 days)</td>
+</tr>
+<tr>
+<td>Which course for the training certificate?</td>
+<td>CCC from NIELIT (about 80 hours, Rs 500–600 exam) or an EDP (1–2 weeks, often free via MSME-DFO/UPICON/DIC). Ask the DIC first if her degree alone is enough</td>
+</tr>
+<tr>
+<td>Udyam is already in her name: a problem?</td>
+<td>Maybe. Don&#39;t hide or quietly cancel it. Visit DIC Lucknow and say: registered recently, no activity, income or turnover yet — can she still apply? Follow what they say</td>
+</tr>
+<tr>
+<td>Is there an interview? Can I answer for her?</td>
+<td>Yes: DIC review + bank interview. She must answer herself; repayment is her legal responsibility, and a name-only owner can be treated as fraud. Prepare her with a Hindi Q&amp;A sheet. You can attend as technical head</td>
+</tr>
+<tr>
+<td>Which bank? Must it be SBI?</td>
+<td>Any public bank, Union Bank too. CSC staff say SBI only because it is quicker for them. The loan bank opens the account itself</td>
+</tr>
+<tr>
+<td>Can I fill the CM-YUVA form myself?</td>
+<td>Yes, online at msme.up.gov.in (or diupmsme.upsdc.gov.in). Use only .up.gov.in / upsdc.gov.in links; ignore Bihar&#39;s scheme and lookalike sites</td>
+</tr>
+<tr>
+<td>Can I take it in my name instead?</td>
+<td>Possible (you are under 40), but then Udyam must move back to your name, which puts the business on your PAN again and changes the owner twice in two weeks. Not advised</td>
+</tr>
+<tr>
+<td>Will angel investors fund us now?</td>
+<td>No. An angel invests own money for a share of the company, so Kodivo must first be a Pvt Ltd. Traction = proof customers pay (clients, monthly revenue, growth). Approach angels after 5–10 clients and steady monthly income</td>
+</tr>
+<tr>
+<td>Private funding pitch</td>
+<td>kodivo.in/p/7qk2m/ (noindex, unlinked) + Kodivo-Funding-Proposal.pdf, asking Rs 50k–1 lakh: A) loan 12%/yr, 3-month grace + 9 EMIs, or B) 5% monthly revenue share until 1.4×. Share it privately; never run a public investor page</td>
+</tr>
+<tr>
+<td>Incubators in Lucknow?</td>
+<td>AKTU KCIISF (best fit: IT/edtech, <a href="mailto:incubation@aktu.ac.in">incubation@aktu.ac.in</a>), IIIT Lucknow incubator, IIM Lucknow EIC (Noida campus, very selective). Full list: startinup.up.gov.in → Recognized Incubators. They give office space, mentors and investor intros, but grants need a Pvt Ltd/LLP with DPIIT recognition</td>
+</tr>
+</tbody></table></div>
+<h2>Website, SEO and getting leads</h2>
+<p>On-page SEO is about 80/100; what&#39;s missing is off-page: Google Business Profile, reviews and directory listings.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Short answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>On-page SEO score?</td>
+<td>About 80/100 (5 Dec). Lighthouse: SEO, Best Practices, Accessibility 100; speed about 86–88 on landing pages, 60–84 on the homepage. Off-page is about 5/100: no backlinks, no GBP, no reviews</td>
+</tr>
+<tr>
+<td>Can we rank top 5 in Lucknow/Delhi NCR in one month?</td>
+<td>Only for long-tail searches (e.g. &quot;website for clinics Lucknow&quot;) and the Google Maps pack. Needs GBP, Search Console, reviews and listings. No one can guarantee ranking</td>
+</tr>
+<tr>
+<td>What local pages exist?</td>
+<td>13: clinics/coaching/restaurants for Lucknow and Delhi NCR, Noida-Gurugram developer, winter training and final-year project (both cities), AI video creation, project ideas, synopsis format, contact. Each city page has its own content (no copy-paste doorway pages)</td>
+</tr>
+<tr>
+<td>What is &quot;Enforce HTTPS&quot;?</td>
+<td>It sends anyone opening http:// to the secure https:// version. Matters for security, browser trust and Google (one copy of each page instead of two). Turned ON 7 Dec</td>
+</tr>
+<tr>
+<td>How many contact pages?</td>
+<td>One: kodivo.in/contact.html (form + captcha, WhatsApp/call/email/visit, map). The homepage also keeps its own contact section</td>
+</tr>
+<tr>
+<td>Where do I see enquiries?</td>
+<td>kodivo.in/team → log in as admin → &quot;Enquiries&quot; tab. Status, call/WhatsApp buttons, and &quot;→ Lead sheet&quot;</td>
+</tr>
+<tr>
+<td>How is spam stopped?</td>
+<td>Server-checked math captcha (&quot;7 + 5 = ?&quot;) on all forms; refuses wrong, too-fast (&lt; 2 s) or old answers; plus a hidden bot trap and 25 entries/visitor/day</td>
+</tr>
+<tr>
+<td>Will Google Ads bring business?</td>
+<td>Yes, but not now. About Rs 20–60 per click in Lucknow, Rs 50–150 in Delhi; Rs 15k ≈ 9–15 leads ≈ 1–3 deals. Start only once tracking and reviews are in place</td>
+</tr>
+<tr>
+<td>Cheapest way to get clients/students?</td>
+<td>Referrals from your own contacts (offer Rs 1,000 or 10% per referral) → Google Business Profile + reviews → visiting shops/clinics in one area with a sample on your phone → WhatsApp groups, AKTU colleges</td>
+</tr>
+<tr>
+<td>Where does telecaller data come from?</td>
+<td>Manually from Google Maps (best: no website, 4+ rating, 20+ reviews), Justdial, IndiaMART, Sulekha, Practo (doctors), Instagram. Never buy data or bulk-call</td>
+</tr>
+<tr>
+<td>Is a services slider on the homepage good?</td>
+<td>Done as swipe cards on mobile (7 Dec)</td>
+</tr>
+<tr>
+<td>Should the Udyam number be on the website?</td>
+<td>Yes: the footer on every page shows Udyam + &quot;Kodivo is a proprietorship owned by Reena Gupta&quot;</td>
+</tr>
+</tbody></table></div>
+<h2>Projects and demos</h2>
+<p>Kodivo has 11 built projects to show; each one has a learning guide + PDF in D:\personal\kodivo-docs\learning (teaching + interview Q&amp;A + client demo script).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Built project</th>
+<th>Link</th>
+<th>Shows clients that...</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>AI chatbot (clinic/coaching/restaurant + &quot;your business&quot;)</td>
+<td>kodivo.in/demo.html</td>
+<td>A website receptionist that answers 24×7</td>
+</tr>
+<tr>
+<td>WhatsApp AI bot (understands voice notes since 15 Dec)</td>
+<td>Demo WhatsApp number</td>
+<td>Same AI on WhatsApp; Hindi/English voice notes get typed + answered</td>
+</tr>
+<tr>
+<td>AI Bill Reader</td>
+<td>kodivo.in/bill-reader.html</td>
+<td>Bill photo → checked data → Excel</td>
+</tr>
+<tr>
+<td>Ask your documents (RAG + citations)</td>
+<td>kodivo.in/docs.html</td>
+<td>Upload a PDF, ask questions, get answers with page numbers</td>
+</tr>
+<tr>
+<td>Question paper generator</td>
+<td>kodivo.in/question-paper-generator.html</td>
+<td>MCQ paper + answer key in English/Hindi</td>
+</tr>
+<tr>
+<td>Google review reply writer</td>
+<td>kodivo.in/google-review-reply.html</td>
+<td>Polite replies to customer reviews</td>
+</tr>
+<tr>
+<td>Enquiry system + captcha</td>
+<td>Any website form → team portal</td>
+<td>Every enquiry saved, spam blocked, moved to lead sheet</td>
+</tr>
+<tr>
+<td>Team portal</td>
+<td>kodivo.in/team</td>
+<td>Attendance, daily updates, leads, certificates</td>
+</tr>
+<tr>
+<td>Certificates + verify</td>
+<td>kodivo.in/verify.html</td>
+<td>Anyone can check a certificate ID</td>
+</tr>
+<tr>
+<td>Local job board</td>
+<td>kodivo.in/jobs/local.html</td>
+<td>Non-tech jobs feed (needs Adzuna/Jooble API keys; feed is empty until then)</td>
+</tr>
+<tr>
+<td>Invoice / quote maker (office tool)</td>
+<td>Private notes page</td>
+<td>GST-free quotes and invoices with UPI QR</td>
+</tr>
+</tbody></table></div>
+<p>Not built yet (next, in this order):</p>
+<ol>
+<li>Sample AI videos — the AI video page has no samples; ask the video candidate for a paid test reel.</li>
+<li>Online store demo with UPI checkout — the site prices stores from Rs 29,999 but has no demo.</li>
+<li>AI mock interview — AI asks questions, scores answers, gives feedback (students, colleges, your own prep).</li>
+<li>Appointment booking and coaching ERP lite (top client need).</li>
+</ol>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Short answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Are these good for my resume and interviews too?</td>
+<td>Yes: RAG, embeddings/vector search, LLM APIs, webhooks, Cloudflare Workers, Postgres, auth. Each guide has interview Q&amp;A</td>
+</tr>
+<tr>
+<td>Is demo.html the same as the website widget?</td>
+<td>Yes, the same chatbot. Give clients the demo, then change the business info and add it to their site</td>
+</tr>
+<tr>
+<td>What is &quot;Ask your documents&quot;?</td>
+<td>RAG: the PDF is split into chunks, searched by meaning, and the AI answers only from the matching pages with citations</td>
+</tr>
+<tr>
+<td>Which projects for college students (3rd/4th year)?</td>
+<td>The 8 project tracks in the portfolio PDF and kodivo.in/final-year-project-ideas.html (30 ideas). Mentoring is guided only: the student writes the code</td>
+</tr>
+<tr>
+<td>One-page portfolio for clients/colleges?</td>
+<td>D:\personal\kodivo-docs\Kodivo-Portfolio.pdf (+ .png)</td>
+</tr>
+</tbody></table></div>
+<h2>AI keys, costs and accounts</h2>
+<p>AI costs are tiny (under Rs 100 so far) because the backend caps usage at 150 AI requests a day; the AI key now lasts until Feb 2028.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Short answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Which projects stop if the AI key expires?</td>
+<td>Only the AI demos: chatbot, Ask your documents, Bill Reader, WhatsApp bot, question paper, review replies (all through the kodivo-demo-api backend). Website, forms, team portal, counter, invoices, certificates keep working</td>
+</tr>
+<tr>
+<td>Do I need a free key?</td>
+<td>No. Creating a key is free; you pay only for usage from your credit balance ($4.44 left, auto-reload off). Real usage: 15 Nov 264 requests (196 were your own test run), 28 Nov 1</td>
+</tr>
+<tr>
+<td>Can I create a key without paying?</td>
+<td>Yes. It works as long as Console → Settings → Billing shows credit above $0. Also set a monthly spend limit under Settings → Limits</td>
+</tr>
+<tr>
+<td>How long does the key last?</td>
+<td>You extended it to Feb 2028. Check the &quot;Expires&quot; column in Console → API keys. Delete the old &quot;kodivo-demo&quot; key</td>
+</tr>
+<tr>
+<td>Where do I put a new key?</td>
+<td>Paste it into the .dev.vars file in the kodivo-rag-bot worker folder and say so; it is uploaded without showing it. Never paste a key in chat</td>
+</tr>
+<tr>
+<td>What does voice-note speech-to-text cost?</td>
+<td>Cloudflare Workers AI Whisper, about Rs 0.04 per audio minute; the free daily allowance covers demo use</td>
+</tr>
+<tr>
+<td>Official email?</td>
+<td><a href="mailto:info@kodivo.in">info@kodivo.in</a> on Zoho Mail free plan (India). DNS records MX/SPF/DKIM/DMARC are at GoDaddy and verified</td>
+</tr>
+<tr>
+<td>More than one email address?</td>
+<td>Free aliases into the same inbox (careers@, sales@): mailadmin.zoho.in → Users → Add alias. A separate login (e.g. payal@) = a new user; free plan allows up to 5</td>
+</tr>
+<tr>
+<td>Which GitHub account for Kodivo?</td>
+<td>agamsahu017. The PC&#39;s default login is the work account agam-trigyn: create Kodivo repos yourself on github.com as agamsahu017, then push</td>
+</tr>
+<tr>
+<td>Cheapest domain?</td>
+<td>Minimum 1 year. .in: cheap first year at GoDaddy/Hostinger, then transfer to Namecheap/Porkbun before renewal (allowed after 60 days). Untick privacy, email, SSL and hosting add-ons</td>
+</tr>
+<tr>
+<td>Hosting cost?</td>
+<td>Free: GitHub Pages (site, HTTPS) + Cloudflare Workers free tier + Neon Postgres free tier</td>
+</tr>
+</tbody></table></div>
+<h2>Team, hiring and interns</h2>
+<p>Keep the team small while you hold a full-time job: the biggest gap is someone who books meetings, not more developers.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Short answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>What staff do I need now?</td>
+<td>1) Lead generation / telecaller (biggest gap), 2) part-time developer intern, 3) social media on commission. Video presenter and designer = freelance, per piece. Field salesperson, second developer, coordinator later (5+ clients)</td>
+</tr>
+<tr>
+<td>Commission-only salesperson: good idea?</td>
+<td>Only with setup: 15–20% on projects, 10% of monthly plans for 6–12 months, at least Rs 1,500–3,000 per sale, paid only after the client pays, fixed price list, clients belong to Kodivo</td>
+</tr>
+<tr>
+<td>Why hire a salesperson only after 2–3 case studies?</td>
+<td>Owners ask &quot;show me who you built for&quot;. A case study = client, problem, what we built, result (with a number) + screenshots + one line of feedback. Without proof a commission salesperson quits in 2–3 weeks</td>
+</tr>
+<tr>
+<td>Partnership with a marketing person (Shweta)?</td>
+<td>Call her a commission partner, no equity. Pay only after the client pays, clients belong to Kodivo, a 1-page written agreement, 30-day trial with targets</td>
+</tr>
+<tr>
+<td>Documents for an intern or part-time person?</td>
+<td>Start: one offer letter (role, hours, days, stipend, duration, rules), signed copy back. End: completion certificate / experience letter with true dates and work. A separate joining letter isn&#39;t needed. Add NDA + code ownership; a college NOC if needed</td>
+</tr>
+<tr>
+<td>Unpaid internship or cash?</td>
+<td>Better a small stipend by bank/UPI with proof. Cash only with a signed receipt</td>
+</tr>
+<tr>
+<td>Internship duration?</td>
+<td>90 days with a 15-day trial (either side can stop with 1 day&#39;s notice), review at day 45. 45 days is too short for sales</td>
+</tr>
+<tr>
+<td>Payal Shukla final terms</td>
+<td>Business Development &amp; Marketing Intern, part-time, WFH + offline meeting 1–2×/week. 14 Dec 2026 – 13 Mar 2027, trial 14–28 Dec, review 27 Jan. Rs 4,000 month 1, Rs 5,000 months 2–3; paid 10 Jan, 10 Feb, 10 Mar, 10 Apr by bank/UPI/cash with receipt. No paid leave (stipend ÷ 30 per day), no incentives, certificate on completion. Signed by Reena (proprietor) + Agam (reporting manager)</td>
+</tr>
+<tr>
+<td>What if she disappears or doesn&#39;t perform?</td>
+<td>Pay after the work, never in advance; trial period; written notice rules; take back data and logins at exit; no certificate for an incomplete internship</td>
+</tr>
+<tr>
+<td>When to give the offer letter?</td>
+<td>Within 24 hours of agreeing terms and before day 1. Show the sample first, send the final PDF on WhatsApp, she signs and returns it with ID; portal login only after that</td>
+</tr>
+<tr>
+<td>Where to meet a candidate?</td>
+<td>A quiet, public, professional place (cafe with tables, coworking day pass). Avoid couple-style private cabins: it can look wrong and puts both of you in a bad spot</td>
+</tr>
+<tr>
+<td>Can I post &quot;female only&quot;?</td>
+<td>Avoid it (equal-opportunity rules under the Code on Wages). Describe the role and skills instead</td>
+</tr>
+<tr>
+<td>What interview questions for an intern?</td>
+<td>Ask what they personally built, look at GitHub/live links, and give a 2–3 day small test task</td>
+</tr>
+<tr>
+<td>Noida address for NCR clients?</td>
+<td>Don&#39;t rent monthly. Book a Sector 62 coworking meeting room (about Rs 300–1,000/hour) or day pass when a client wants to meet</td>
+</tr>
+</tbody></table></div>
+<h2>Pricing, courses and sales</h2>
+<p>For Dec–Jan, sell final-year project mentoring and winter training first; all website prices show a flat 25% off.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Service (Lucknow/Delhi NCR)</th>
+<th>Price after 25% off</th>
+<th>Regular</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Starter website</td>
+<td>Rs 5,999</td>
+<td>Rs 7,999</td>
+</tr>
+<tr>
+<td>Growth website</td>
+<td>Rs 17,999</td>
+<td>Rs 23,999</td>
+</tr>
+<tr>
+<td>AI Pro website</td>
+<td>from Rs 59,999</td>
+<td>Rs 79,999</td>
+</tr>
+<tr>
+<td>Online store</td>
+<td>from Rs 29,999</td>
+<td>Rs 39,999</td>
+</tr>
+<tr>
+<td>Website AI chatbot</td>
+<td>Rs 11,999</td>
+<td>Rs 15,999</td>
+</tr>
+<tr>
+<td>Landing page</td>
+<td>Rs 4,499</td>
+<td>Rs 5,999</td>
+</tr>
+<tr>
+<td>Google Business / WhatsApp setup</td>
+<td>Rs 1,499</td>
+<td>Rs 1,999</td>
+</tr>
+<tr>
+<td>Social media</td>
+<td>Rs 5,999/month</td>
+<td>Rs 7,999</td>
+</tr>
+<tr>
+<td>Care plan</td>
+<td>Rs 1,499 / 2,999 per month</td>
+<td>Rs 1,999 / 3,999</td>
+</tr>
+<tr>
+<td>Custom software / AI docs</td>
+<td>from Rs 75,000</td>
+<td>Rs 1,00,000</td>
+</tr>
+<tr>
+<td>AI video</td>
+<td>Reel Rs 1,499, presenter video Rs 2,999, 8 reels Rs 8,999/month</td>
+<td>estimates, test with customers</td>
+</tr>
+</tbody></table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Short answer</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Which courses make the most money?</td>
+<td>1) Final-year project mentoring (Rs 4,999+/team) + winter/summer training (Rs 3,999 early bird). 2) AI for school students (Rs 2,999 for 8 sessions; school workshops Rs 15–30k/day). 3) Don&#39;t sell MERN alone; put it inside #1</td>
+</tr>
+<tr>
+<td>What to focus on in Dec–Jan?</td>
+<td>Project mentoring → winter training (batch 15 Dec) → coaching institute websites before Feb–Apr admissions → New Year / Republic Day offer posts for shops</td>
+</tr>
+<tr>
+<td>1:1 mentoring price?</td>
+<td>Rs 499/hour</td>
+</tr>
+<tr>
+<td>First-month target?</td>
+<td>Rs 25k is realistic = 2–3 deals (e.g. 1 Growth site + 1 chatbot)</td>
+</tr>
+<tr>
+<td>Is AI video in demand?</td>
+<td>Yes for local shops, coaching and restaurants (reels, offers). Pay the creator per video (40–50%) after a paid test reel</td>
+</tr>
+<tr>
+<td>How to explain the AI tools to local clients?</td>
+<td>Use their problem: &quot;customers message at night → the bot answers&quot;, &quot;bills typed by hand → photo to Excel&quot;. Show the demo on your phone</td>
+</tr>
+</tbody></table></div>
+<h2>My pending to-dos</h2>
+<ul>
+<li><input disabled="" type="checkbox"> Test the WhatsApp bot with a Hindi and an English voice note</li>
+<li><input disabled="" type="checkbox"> Delete the empty kodivo-rag-bot repo on the work account agam-trigyn (if not done)</li>
+<li><input disabled="" type="checkbox"> Create the Google Business Profile for Kodivo Lucknow, then get 3–5 genuine reviews</li>
+<li><input disabled="" type="checkbox"> Verify the site in Google Search Console and submit the sitemap</li>
+<li><input disabled="" type="checkbox"> List Kodivo on directories: JustDial, Sulekha, IndiaMART, LinkedIn page, GoodFirms, Clutch</li>
+<li><input disabled="" type="checkbox"> Add job board API keys (ADZUNA_APP_ID, ADZUNA_APP_KEY, JOOBLE_KEY) in GitHub Secrets</li>
+<li><input disabled="" type="checkbox"> Share opening hours + map location for the website schema</li>
+<li><input disabled="" type="checkbox"> Delete the old &quot;kodivo-demo&quot; Anthropic key</li>
+<li><input disabled="" type="checkbox"> Verify Udyam on udyamregistration.gov.in (name Kodivo, owner Reena Gupta)</li>
+<li><input disabled="" type="checkbox"> Reena and Agam sign Payal&#39;s offer letter</li>
+<li><input disabled="" type="checkbox"> Ask DIC Lucknow about CM-YUVA with the existing Udyam</li>
+<li><input disabled="" type="checkbox"> Fix the address mismatch in the Anthropic Console billing address</li>
+<li><input disabled="" type="checkbox"> Decide: replace the Gmail address with <a href="mailto:info@kodivo.in">info@kodivo.in</a> on site, invoices, letters and visiting card</li>
+<li><input disabled="" type="checkbox"> Ask the video candidate for a paid test reel (sample AI videos)</li>
+<li><input disabled="" type="checkbox"> Move the domain to Namecheap before the Nov 2027 renewal</li>
+</ul>
+
+</body>
+</html>
