@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Free Certifications + HackerRank Practice</title>
+<link rel="stylesheet" href="notes.css">
+</head>
+<body>
+<nav class="top"><a href="index.html">← All notes</a><a href="ai-901.html">AI-901 notes →</a></nav>
+
+<h1>Free Certifications + HackerRank Practice</h1>
+<p class="muted">Private notes, 15 Dec 2026. HR asked about certifications. Plan: free ones first, then AI-901, then JSNAD or AWS. Offers and course names change, so check each site before starting.</p>
+
+<h2>1. Free certifications for my profile</h2>
+<div class="table-wrap"><table>
+  <tr><th>When</th><th>Certificate</th><th>Why</th></tr>
+  <tr><td><b>Day 1–2</b></td><td><b>HackerRank Skills Certification</b> (hackerrank.com/skills-verification): Node.js (Basic), React (Basic), JavaScript (Intermediate), SQL (Intermediate/Advanced), REST API (Intermediate)</td><td>Free, 1–2 hours each, instant certificate. Quickest proof for HR</td></tr>
+  <tr><td><b>Day 3</b></td><td>Google Cloud Skills Boost: Introduction to Generative AI</td><td>Free Google badge, half a day</td></tr>
+  <tr><td><b>Day 3</b></td><td>Anthropic Academy: Building with the Claude API / Model Context Protocol</td><td>Free certificates; matches my RAG/AI work</td></tr>
+  <tr><td><b>Day 4–5</b></td><td>Microsoft Applied Skills (learn.microsoft.com → Credentials) — a generative AI one</td><td>Free hands-on lab test from Microsoft</td></tr>
+  <tr><td>Any time</td><td>AWS Skill Builder free generative AI courses; IBM SkillsBuild AI Fundamentals</td><td>Free completion certificates / badges</td></tr>
+  <tr><td><b>Free voucher</b></td><td>Microsoft Virtual Training Days (AI / Azure Fundamentals)</td><td>Often gives a free voucher → AI-901 exam for free</td></tr>
+</table></div>
+<p><b>Paid, later:</b> Microsoft AI-901 (≈ ₹4–5k), AWS AI Practitioner (≈ $100), OpenJS Node.js JSNAD (≈ $300–400, often 30–50% off), AWS Developer Associate (≈ $150). React has no official certification exam — show React through projects.</p>
+<div class="box"><b>Line for HR:</b> "This week I'm completing HackerRank certifications in Node.js, React, JavaScript, SQL and REST API, plus generative AI certificates from Microsoft and Google. Next I'm taking Microsoft AI-901." Also ask: "Does the company give exam vouchers, or prefer Microsoft or AWS?"</div>
+
+<h2>2. HackerRank: how the test works</h2>
+<ul>
+  <li>2 coding questions, about 60–90 minutes, browser editor, hidden test cases. Code must <b>pass the tests</b>.</li>
+  <li>Questions are picked at random from a pool, so a retake usually gets different ones (sometimes one repeats).</li>
+  <li>Failing is not shown anywhere — you only get a certificate when you pass. The site shows how long to wait before a retake.</li>
+  <li>Proctored: quiet place, stable internet, don't switch tabs or paste from outside.</li>
+  <li>Order: REST API + Node + JavaScript first (strongest), then React and SQL. Do the free "Prepare" section once before.</li>
+</ul>
+
+<h2>3. JavaScript (Intermediate)</h2>
+<p><b>Q1.</b> Write <code>Employee</code> and <code>Manager</code> classes. Manager adds team members and shows team size in <code>getDetails()</code>.</p>
+<details><summary>Show answer</summary>
+<pre>class Employee {
+  constructor(name, salary) { this.name = name; this.salary = salary; }
+  getDetails() { return `${this.name}: ${this.salary}`; }
+}
+class Manager extends Employee {
+  constructor(name, salary, team = []) { super(name, salary); this.team = team; }
+  addMember(e) { this.team.push(e); return this.team.length; }
+  getDetails() { return `${super.getDetails()} (team ${this.team.length})`; }
+}</pre></details>
+
+<p><b>Q2.</b> <code>makeCounter()</code> returns <code>{inc, dec, value}</code> with private state.</p>
+<details><summary>Show answer</summary>
+<pre>function makeCounter(start = 0) {
+  let n = start;               // closure keeps n private
+  return { inc: () =&gt; ++n, dec: () =&gt; --n, value: () =&gt; n };
+}</pre></details>
+
+<p><b>Q3.</b> Resolve a promise's result, or reject with "timeout" if it takes longer than <code>ms</code>.</p>
+<details><summary>Show answer</summary>
+<pre>const withTimeout = (p, ms) =&gt;
+  Promise.race([p, new Promise((_, rej) =&gt; setTimeout(() =&gt; rej(new Error('timeout')), ms))]);</pre></details>
+
+<p><b>Q4.</b> Group an array of objects by a key, e.g. <code>groupBy(people, 'city')</code>.</p>
+<details><summary>Show answer</summary>
+<pre>const groupBy = (arr, key) =&gt;
+  arr.reduce((acc, x) =&gt; { (acc[x[key]] ||= []).push(x); return acc; }, {});</pre></details>
+
+<p><b>Q5.</b> Debounce: run <code>fn</code> only after <code>ms</code> of no calls.</p>
+<details><summary>Show answer</summary>
+<pre>function debounce(fn, ms) {
+  let t;
+  return (...args) =&gt; { clearTimeout(t); t = setTimeout(() =&gt; fn(...args), ms); };
+}</pre></details>
+<p class="muted">Also practise: sort objects by 2 fields, <code>Promise.all</code> vs <code>allSettled</code>, <code>this</code> in arrow vs normal functions.</p>
+
+<h2>4. React (Basic)</h2>
+<div class="box">Hidden tests find elements by <code>data-testid</code>. <b>Keep every testid exactly as given.</b></div>
+<p><b>Q1.</b> Counter with min/max: "-" disabled at min, "+" disabled at max.</p>
+<details><summary>Show answer</summary>
+<pre>function Counter({ min = 0, max = 10 }) {
+  const [n, setN] = useState(min);
+  return (&lt;div&gt;
+    &lt;button data-testid="dec" disabled={n &lt;= min} onClick={() =&gt; setN(n - 1)}&gt;-&lt;/button&gt;
+    &lt;span data-testid="value"&gt;{n}&lt;/span&gt;
+    &lt;button data-testid="inc" disabled={n &gt;= max} onClick={() =&gt; setN(n + 1)}&gt;+&lt;/button&gt;
+  &lt;/div&gt;);
+}</pre></details>
+
+<p><b>Q2.</b> Slideshow: Restart / Prev / Next, disabled at the ends.</p>
+<details><summary>Show answer</summary>
+<pre>function Slides({ slides }) {
+  const [i, setI] = useState(0);
+  return (&lt;div&gt;
+    &lt;button data-testid="restart" disabled={i === 0} onClick={() =&gt; setI(0)}&gt;Restart&lt;/button&gt;
+    &lt;button data-testid="prev" disabled={i === 0} onClick={() =&gt; setI(i - 1)}&gt;Prev&lt;/button&gt;
+    &lt;button data-testid="next" disabled={i === slides.length - 1} onClick={() =&gt; setI(i + 1)}&gt;Next&lt;/button&gt;
+    &lt;h1 data-testid="title"&gt;{slides[i].title}&lt;/h1&gt;
+  &lt;/div&gt;);
+}</pre></details>
+
+<p><b>Q3.</b> Search box that filters a list as the user types (case-insensitive).</p>
+<details><summary>Show answer</summary>
+<pre>function Search({ items }) {
+  const [q, setQ] = useState('');
+  const shown = items.filter(x =&gt; x.toLowerCase().includes(q.toLowerCase()));
+  return (&lt;div&gt;
+    &lt;input data-testid="search" value={q} onChange={e =&gt; setQ(e.target.value)} /&gt;
+    &lt;ul&gt;{shown.map(x =&gt; &lt;li key={x}&gt;{x}&lt;/li&gt;)}&lt;/ul&gt;
+  &lt;/div&gt;);
+}</pre></details>
+
+<p><b>Q4.</b> Form: Submit disabled until name is filled and email contains "@".</p>
+<details><summary>Show answer</summary>
+<pre>function SignUp({ onSubmit }) {
+  const [name, setName] = useState(''); const [email, setEmail] = useState('');
+  const valid = name.trim() !== '' &amp;&amp; email.includes('@');
+  return (&lt;form onSubmit={e =&gt; { e.preventDefault(); onSubmit({ name, email }); }}&gt;
+    &lt;input data-testid="name" value={name} onChange={e =&gt; setName(e.target.value)} /&gt;
+    &lt;input data-testid="email" value={email} onChange={e =&gt; setEmail(e.target.value)} /&gt;
+    &lt;button data-testid="submit" disabled={!valid}&gt;Submit&lt;/button&gt;
+  &lt;/form&gt;);
+}</pre></details>
+<p class="muted">Also practise: show/hide toggle, list with delete button, <code>useEffect</code> fetch with a "Loading..." state.</p>
+
+<h2>5. Node.js (Basic)</h2>
+<p><b>Q1.</b> A class that emits <code>"done"</code> with the sum after processing.</p>
+<details><summary>Show answer</summary>
+<pre>const EventEmitter = require('events');
+class Job extends EventEmitter {
+  run(nums) { setImmediate(() =&gt; this.emit('done', nums.reduce((a, b) =&gt; a + b, 0))); }
+}</pre></details>
+
+<p><b>Q2.</b> Read a file and return the number of non-empty lines; return -1 on error.</p>
+<details><summary>Show answer</summary>
+<pre>const fs = require('fs/promises');
+async function countLines(path) {
+  try { const t = await fs.readFile(path, 'utf8'); return t.split('\n').filter(Boolean).length; }
+  catch { return -1; }
+}</pre></details>
+
+<p><b>Q3.</b> Express <code>POST /products</code>: 400 if name missing or price not a positive number, else 201 with the new item.</p>
+<details><summary>Show answer</summary>
+<pre>app.post('/products', (req, res) =&gt; {
+  const { name, price } = req.body;
+  if (!name || typeof price !== 'number' || price &lt;= 0) return res.status(400).json({ error: 'invalid' });
+  const item = { id: products.length + 1, name, price };
+  products.push(item);
+  res.status(201).json(item);
+});</pre></details>
+
+<p><b>Q4.</b> <code>GET /products/:id</code>: 404 if not found.</p>
+<details><summary>Show answer</summary>
+<pre>app.get('/products/:id', (req, res) =&gt; {
+  const p = products.find(x =&gt; x.id === Number(req.params.id));
+  if (!p) return res.status(404).json({ error: 'not found' });
+  res.json(p);
+});</pre></details>
+<p class="muted">Also practise: query filters (<code>?category=</code>), streams (<code>createReadStream().pipe()</code>), <code>util.promisify</code>.</p>
+
+<h2>6. REST API (Intermediate)</h2>
+<div class="box">Most common type: fetch a <b>paginated</b> mock API and compute something. Biggest mistake: reading only page 1.</div>
+<p><b>Q1.</b> Count users from a given country across all pages. Response: <code>{ page, total_pages, data: [...] }</code>.</p>
+<details><summary>Show answer</summary>
+<pre>async function countByCountry(country) {
+  let page = 1, total = 1, count = 0;
+  while (page &lt;= total) {
+    const j = await (await fetch(`https://example.com/api/users?page=${page}`)).json();
+    total = j.total_pages;
+    count += j.data.filter(u =&gt; u.country === country).length;
+    page++;
+  }
+  return count;
+}</pre></details>
+
+<p><b>Q2.</b> Total goals scored by a team in a year, home + away (two queries: team1 and team2).</p>
+<details><summary>Show answer</summary>
+<pre>async function sumGoals(year, team, side) {        // side = 'team1' or 'team2'
+  let page = 1, total = 1, sum = 0;
+  while (page &lt;= total) {
+    const url = `https://example.com/api/matches?year=${year}&amp;${side}=${encodeURIComponent(team)}&amp;page=${page}`;
+    const j = await (await fetch(url)).json();
+    total = j.total_pages;
+    sum += j.data.reduce((a, m) =&gt; a + Number(m[side + 'goals']), 0);
+    page++;
+  }
+  return sum;
+}
+const totalGoals = async (y, t) =&gt; (await sumGoals(y, t, 'team1')) + (await sumGoals(y, t, 'team2'));</pre></details>
+
+<p><b>Q3.</b> Article titles: use <code>title</code>, else <code>story_title</code>, skip if both null; sort by comments desc.</p>
+<details><summary>Show answer</summary>
+<pre>const titles = all
+  .map(a =&gt; ({ t: a.title ?? a.story_title, c: a.num_comments ?? 0 }))
+  .filter(a =&gt; a.t)
+  .sort((x, y) =&gt; y.c - x.c || x.t.localeCompare(y.t))
+  .map(a =&gt; a.t);</pre></details>
+<p class="muted">Watch: numbers often come as strings (use Number()), ties when finding max/min, return the exact type asked (-1 when nothing found).</p>
+
+<h2>7. SQL (Intermediate / Advanced)</h2>
+<p><b>Q1.</b> Department with the highest average salary.</p>
+<details><summary>Show answer</summary>
+<pre>SELECT d.name, ROUND(AVG(e.salary), 2) AS avg_sal
+FROM employees e JOIN departments d ON d.id = e.dept_id
+GROUP BY d.name ORDER BY avg_sal DESC LIMIT 1;</pre></details>
+
+<p><b>Q2.</b> Second-highest salary (duplicates possible).</p>
+<details><summary>Show answer</summary>
+<pre>SELECT MAX(salary) FROM employees
+WHERE salary &lt; (SELECT MAX(salary) FROM employees);</pre></details>
+
+<p><b>Q3.</b> Customers with no orders.</p>
+<details><summary>Show answer</summary>
+<pre>SELECT c.name FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+WHERE o.id IS NULL;</pre></details>
+
+<p><b>Q4.</b> Top 2 earners in each department.</p>
+<details><summary>Show answer</summary>
+<pre>SELECT * FROM (
+  SELECT e.*, DENSE_RANK() OVER (PARTITION BY dept_id ORDER BY salary DESC) AS r
+  FROM employees e
+) t WHERE r &lt;= 2;</pre></details>
+
+<p><b>Q5.</b> Cities with more than 5 customers, most first.</p>
+<details><summary>Show answer</summary>
+<pre>SELECT city, COUNT(*) AS n FROM customers
+GROUP BY city HAVING COUNT(*) &gt; 5 ORDER BY n DESC;</pre></details>
+
+<p><b>Q6.</b> Monthly order totals with a running total.</p>
+<details><summary>Show answer</summary>
+<pre>SELECT month, total, SUM(total) OVER (ORDER BY month) AS running
+FROM (SELECT DATE_FORMAT(order_date, '%Y-%m') AS month, SUM(amount) AS total
+      FROM orders GROUP BY month) m;
+-- PostgreSQL: TO_CHAR(order_date, 'YYYY-MM') instead of DATE_FORMAT</pre></details>
+<p class="muted">Check which database the test uses (often MySQL) — date functions differ.</p>
+
+<h2>8. Day-of-test checklist</h2>
+<ul>
+  <li>Run the sample test cases before Submit; use the full time.</li>
+  <li>Read the expected output format twice (string vs number, sort order).</li>
+  <li>Handle empty input and "not found" cases.</li>
+  <li>After passing: download the certificate and add it to LinkedIn → Licenses &amp; certifications.</li>
+</ul>
+</body>
+</html>
