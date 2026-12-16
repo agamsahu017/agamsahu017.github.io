@@ -443,8 +443,8 @@
      `बातचीत के लिए हम WhatsApp, ईमेल और फ़ोन का इस्तेमाल करते हैं। उनके ज़रिए भेजे गए मैसेज पर उनकी अपनी प्राइवेसी पॉलिसी लागू होती है।`],
     [`Your rights`, `आपके अधिकार`],
     [`You can ask us to show, correct or delete the information we hold about you at any time.`, `आप कभी भी कह सकते हैं कि हम आपके बारे में रखी जानकारी आपको दिखाएँ, सुधारें या हटा दें।`],
-    [`Email <a href="mailto:agamsahu015@gmail.com">agamsahu015@gmail.com</a> or WhatsApp <a href="https://wa.me/919235266579" target="_blank" rel="noopener">+91 92352 66579</a>.`,
-     `ईमेल करें <a href="mailto:agamsahu015@gmail.com">agamsahu015@gmail.com</a> या WhatsApp करें <a href="https://wa.me/919235266579" target="_blank" rel="noopener">+91 92352 66579</a>।`],
+    [`Email <a href="mailto:info@kodivo.in">info@kodivo.in</a> or WhatsApp <a href="https://wa.me/919235266579" target="_blank" rel="noopener">+91 92352 66579</a>.`,
+     `ईमेल करें <a href="mailto:info@kodivo.in">info@kodivo.in</a> या WhatsApp करें <a href="https://wa.me/919235266579" target="_blank" rel="noopener">+91 92352 66579</a>।`],
     [`© <span id="year"></span> Kodivo`, `© <span id="year"></span> Kodivo`],
     // Lucknow + Delhi NCR pages
     ["Website Designer & Developer in Lucknow from ₹5,999 | Kodivo","लखनऊ में वेबसाइट डिज़ाइनर और डेवलपर, ₹5,999 से | Kodivo"],
