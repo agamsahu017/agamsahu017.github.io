@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>जन सेवा केंद्र, छोटा भरवारा, लखनऊ (Sample Website by Kodivo)</title>
+  <meta name="description" content="Sample Jan Seva Kendra website designed by Kodivo. For demonstration only." />
+  <meta name="robots" content="noindex" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="stylesheet" href="../sample-banner.css" />
+  <style>
+    :root { --saffron:#ea580c; --saffron-2:#f97316; --green:#15803d; --blue:#1e3a8a; --cream:#fff7ed; --ink:#1f2937; --muted:#4b5563; --line:#fde3c8; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:"Mukta", system-ui, sans-serif; color:var(--ink); background:#fff; line-height:1.6; font-size:17px; padding-bottom:72px; }
+    a { color:inherit; text-decoration:none; }
+    .wrap { width:min(1080px, 100% - 28px); margin-inline:auto; }
+    header { position:sticky; top:0; z-index:20; background:#fff; border-bottom:3px solid var(--saffron); }
+    .bar { display:flex; align-items:center; justify-content:space-between; height:64px; gap:10px; }
+    .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:1.15rem; color:var(--blue); line-height:1.15; }
+    .logo i { width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,var(--saffron),var(--green)); color:#fff; display:grid; place-items:center; font-style:normal; font-size:1.3rem; flex:none; }
+    .logo small { display:block; font-weight:500; font-size:.8rem; color:var(--muted); }
+    .call-top { background:var(--green); color:#fff; padding:8px 14px; border-radius:10px; font-weight:700; white-space:nowrap; }
+    .hero { background:linear-gradient(160deg,var(--cream),#fff 70%); padding:34px 0 28px; }
+    .status { display:inline-flex; align-items:center; gap:8px; font-weight:600; padding:4px 12px; border-radius:99px; background:#dcfce7; color:#166534; font-size:.95rem; }
+    .status.closed { background:#fee2e2; color:#991b1b; }
+    .status b { width:9px; height:9px; border-radius:50%; background:currentColor; }
+    h1 { font-size:clamp(1.7rem,5.5vw,2.6rem); line-height:1.25; margin:14px 0 8px; color:var(--blue); font-weight:800; }
+    h1 span { color:var(--saffron); }
+    .lead { color:var(--muted); font-size:1.08rem; max-width:620px; }
+    .loc { margin-top:10px; font-weight:600; }
+    .cta { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; max-width:520px; }
+    .btn { display:flex; justify-content:center; align-items:center; gap:8px; padding:13px 14px; border-radius:12px; font-weight:700; font-size:1.05rem; border:2px solid transparent; }
+    .btn.wa { background:#16a34a; color:#fff; }
+    .btn.call { background:var(--blue); color:#fff; }
+    .btn.map { grid-column:1 / -1; background:#fff; border-color:var(--saffron); color:var(--saffron); }
+    .chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+    .chips span { background:#fff; border:1px solid var(--line); padding:4px 12px; border-radius:99px; font-size:.95rem; }
+    section { padding:36px 0; }
+    h2 { font-size:clamp(1.4rem,4.5vw,1.9rem); color:var(--blue); margin-bottom:6px; font-weight:800; }
+    .sub { color:var(--muted); margin-bottom:18px; }
+    .search { width:100%; padding:13px 16px; font:inherit; border:2px solid var(--line); border-radius:12px; margin-bottom:16px; }
+    .search:focus { outline:none; border-color:var(--saffron); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; }
+    details.svc { border:1px solid var(--line); border-radius:14px; background:#fff; overflow:hidden; }
+    details.svc[open] { border-color:var(--saffron); box-shadow:0 6px 18px rgba(234,88,12,.12); }
+    details.svc summary { list-style:none; cursor:pointer; display:flex; gap:12px; align-items:center; padding:14px; }
+    details.svc summary::-webkit-details-marker { display:none; }
+    .ic { font-size:1.7rem; width:46px; height:46px; border-radius:12px; background:var(--cream); display:grid; place-items:center; flex:none; }
+    .svc h3 { font-size:1.08rem; line-height:1.3; }
+    .svc h3 small { display:block; font-weight:500; color:var(--muted); font-size:.85rem; }
+    .svc .arrow { margin-left:auto; color:var(--saffron); font-weight:700; transition:transform .2s; }
+    details.svc[open] .arrow { transform:rotate(90deg); }
+    .docs { padding:0 16px 14px 16px; border-top:1px dashed var(--line); }
+    .docs p { font-weight:700; margin:10px 0 4px; color:var(--green); }
+    .docs ul { padding-left:20px; }
+    .docs a { display:inline-block; margin-top:10px; color:#16a34a; font-weight:700; }
+    .note { margin-top:14px; font-size:.92rem; color:var(--muted); background:#f9fafb; border-left:4px solid var(--saffron); padding:10px 12px; border-radius:6px; }
+    .cat { margin:22px 0 10px; font-size:1.15rem; color:var(--saffron); font-weight:800; }
+    .students { background:var(--blue); color:#fff; border-radius:18px; padding:24px; }
+    .students h2 { color:#fff; }
+    .students .sub { color:#c7d2fe; }
+    .students ul { list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:8px; }
+    .students li { background:rgba(255,255,255,.1); padding:10px 12px; border-radius:10px; }
+    .students .btn { margin-top:16px; display:inline-flex; background:#fbbf24; color:#1f2937; }
+    .steps { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px; counter-reset:s; }
+    .step { border:1px solid var(--line); border-radius:14px; padding:16px; position:relative; }
+    .step::before { counter-increment:s; content:counter(s); position:absolute; top:-12px; left:14px; width:28px; height:28px; border-radius:50%; background:var(--saffron); color:#fff; display:grid; place-items:center; font-weight:800; }
+    .step h3 { margin-top:6px; font-size:1.08rem; }
+    .step p { color:var(--muted); font-size:.98rem; }
+    .why { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px; }
+    .why div { background:var(--cream); border-radius:12px; padding:14px; font-weight:600; }
+    .why div span { display:block; font-weight:400; color:var(--muted); font-size:.95rem; }
+    .visit { display:grid; grid-template-columns:1fr; gap:16px; }
+    @media (min-width:820px){ .visit { grid-template-columns:1fr 1.2fr; } }
+    .card { border:1px solid var(--line); border-radius:14px; padding:18px; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; }
+    td { padding:7px 4px; border-bottom:1px solid #f3f4f6; }
+    td:last-child { text-align:right; font-weight:600; }
+    tr.today td { color:var(--saffron); }
+    iframe { width:100%; height:100%; min-height:280px; border:0; border-radius:14px; }
+    .faq details { border-bottom:1px solid var(--line); padding:12px 0; }
+    .faq summary { font-weight:700; cursor:pointer; }
+    .faq p { color:var(--muted); margin-top:6px; }
+    footer { background:#111827; color:#d1d5db; padding:26px 0; font-size:.95rem; }
+    footer b { color:#fff; }
+    .disclaimer { margin-top:10px; padding:10px 12px; background:#1f2937; border-radius:8px; color:#fde68a; }
+    .sticky { position:fixed; left:0; right:0; bottom:0; z-index:30; display:grid; grid-template-columns:1fr 1fr 1fr; background:#fff; border-top:1px solid #e5e7eb; box-shadow:0 -4px 14px rgba(0,0,0,.08); }
+    .sticky a { padding:10px 4px; text-align:center; font-weight:700; font-size:.95rem; }
+    .sticky a span { display:block; font-size:1.3rem; line-height:1.1; }
+    .sticky a.w { color:#16a34a; } .sticky a.c { color:var(--blue); } .sticky a.m { color:var(--saffron); }
+    @media (min-width:820px){ .sticky { display:none; } body { padding-bottom:0; } }
+    .hidden { display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="sample-banner">🛠️ <b>Kodivo द्वारा बनाया गया नमूना (Sample).</b> नंबर और समय उदाहरण हैं। <a href="https://wa.me/919235266579?text=Hi%20Kodivo%2C%20mujhe%20Jan%20Seva%20Kendra%20jaisi%20website%20chahiye." target="_blank" rel="noopener">ऐसी वेबसाइट बनवाएँ →</a></div>
+
+  <header>
+    <div class="wrap bar">
+      <a class="logo" href="#top"><i>🏛</i><span>जन सेवा केंद्र<small>छोटा भरवारा, लखनऊ</small></span></a>
+      <a class="call-top" href="tel:+919000000000">📞 कॉल करें</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap">
+        <span class="status" id="status"><b></b><em id="statusText" style="font-style:normal">समय देखें</em></span>
+        <h1>आधार, पैन, आयुष्मान कार्ड, प्रमाण पत्र<br><span>सारे ऑनलाइन काम, एक ही जगह</span></h1>
+        <p class="lead">सही जानकारी, सही कागज़ और समय पर काम। लाइन में घंटों खड़े रहने की ज़रूरत नहीं — पहले WhatsApp पर पूछ लें, फिर कागज़ लेकर आएँ।</p>
+        <p class="loc">📍 छोटा भरवारा, SDSN कॉलेज के पास, चिनहट, लखनऊ</p>
+        <div class="cta">
+          <a class="btn wa" href="https://wa.me/919000000000?text=Namaste%2C%20mujhe%20ek%20kaam%20ke%20baare%20me%20poochna%20hai." target="_blank" rel="noopener">💬 WhatsApp</a>
+          <a class="btn call" href="tel:+919000000000">📞 कॉल करें</a>
+          <a class="btn map" href="https://www.google.com/maps/search/?api=1&query=Chhota+Bharwara+Lucknow" target="_blank" rel="noopener">🧭 दुकान का रास्ता देखें</a>
+        </div>
+        <div class="chips"><span>✅ सही कागज़ों की जानकारी</span><span>🧾 हर काम की रसीद</span><span>🔒 आपके कागज़ सुरक्षित</span><span>🎓 छात्रों के फॉर्म</span></div>
+      </div>
+    </section>
+
+    <section id="services">
+      <div class="wrap">
+        <h2>हमारी सेवाएँ</h2>
+        <p class="sub">किसी भी सेवा पर टैप करें और देखें कि कौन-कौन से कागज़ साथ लाने हैं।</p>
+        <input class="search" id="q" type="search" placeholder="🔎 सेवा खोजें… जैसे आय, पैन, scholarship" aria-label="सेवा खोजें" />
+
+        <div class="cat" data-cat>🪪 पहचान पत्र और कार्ड</div>
+        <div class="grid">
+          <details class="svc" data-k="aadhaar आधार update mobile"><summary><span class="ic">🪪</span><h3>आधार से जुड़ी सेवाएँ<small>Aadhaar – मोबाइल/पता अपडेट, डाउनलोड, प्रिंट</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>आधार कार्ड (या नंबर)</li><li>नया पता हो तो पता प्रमाण (बिजली बिल, राशन कार्ड आदि)</li><li>मोबाइल फ़ोन (OTP के लिए)</li></ul><a href="https://wa.me/919000000000?text=Aadhaar%20ke%20kaam%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+          <details class="svc" data-k="pan पैन card correction"><summary><span class="ic">💳</span><h3>पैन कार्ड<small>PAN Card – नया / सुधार</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>आधार कार्ड (मोबाइल लिंक होना चाहिए)</li><li>पासपोर्ट साइज़ फोटो</li><li>सुधार के लिए पुराना पैन कार्ड</li></ul><a href="https://wa.me/919000000000?text=PAN%20card%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+          <details class="svc" data-k="ayushman आयुष्मान health card"><summary><span class="ic">🏥</span><h3>आयुष्मान कार्ड<small>Ayushman Card – पात्रता जाँच और कार्ड</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>आधार कार्ड</li><li>राशन कार्ड / परिवार की जानकारी</li><li>मोबाइल फ़ोन (OTP के लिए)</li></ul><a href="https://wa.me/919000000000?text=Ayushman%20card%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+          <details class="svc" data-k="ration राशन card"><summary><span class="ic">🍚</span><h3>राशन कार्ड<small>Ration Card – आवेदन / नाम जोड़ना</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>परिवार के सभी सदस्यों का आधार</li><li>मुखिया की फोटो</li><li>बैंक पासबुक</li><li>आय प्रमाण पत्र</li></ul><a href="https://wa.me/919000000000?text=Ration%20card%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+        </div>
+
+        <div class="cat" data-cat>📜 प्रमाण पत्र (ई-डिस्ट्रिक्ट)</div>
+        <div class="grid">
+          <details class="svc" data-k="income आय certificate praman patra"><summary><span class="ic">📄</span><h3>आय प्रमाण पत्र<small>Income Certificate</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>आधार कार्ड</li><li>पासपोर्ट साइज़ फोटो</li><li>राशन कार्ड / पता प्रमाण</li><li>स्व-घोषणा पत्र (फॉर्म हम भरवा देंगे)</li></ul><a href="https://wa.me/919000000000?text=Income%20certificate%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+          <details class="svc" data-k="caste जाति certificate"><summary><span class="ic">📄</span><h3>जाति प्रमाण पत्र<small>Caste Certificate</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>आधार कार्ड</li><li>पासपोर्ट साइज़ फोटो</li><li>परिवार में किसी का पुराना जाति प्रमाण पत्र (अगर है)</li><li>स्व-घोषणा पत्र</li></ul><a href="https://wa.me/919000000000?text=Caste%20certificate%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+          <details class="svc" data-k="domicile निवास residence certificate"><summary><span class="ic">🏠</span><h3>निवास प्रमाण पत्र<small>Domicile Certificate</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>आधार कार्ड</li><li>पासपोर्ट साइज़ फोटो</li><li>बिजली बिल / राशन कार्ड / मकान के कागज़</li></ul><a href="https://wa.me/919000000000?text=Niwas%20praman%20patra%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+        </div>
+
+        <div class="cat" data-cat>👨‍🌾 योजनाएँ और पेंशन</div>
+        <div class="grid">
+          <details class="svc" data-k="pension पेंशन vridha widow old age"><summary><span class="ic">👵</span><h3>पेंशन आवेदन<small>वृद्धावस्था / विधवा / दिव्यांग पेंशन</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>आधार कार्ड</li><li>पासपोर्ट साइज़ फोटो</li><li>बैंक पासबुक</li><li>आयु प्रमाण और आय प्रमाण पत्र</li></ul><a href="https://wa.me/919000000000?text=Pension%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+          <details class="svc" data-k="e-shram eshram ई-श्रम labour card"><summary><span class="ic">👷</span><h3>ई-श्रम कार्ड<small>e-Shram – मज़दूर / कामगार</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>आधार कार्ड (मोबाइल लिंक)</li><li>बैंक पासबुक</li><li>मोबाइल फ़ोन (OTP के लिए)</li></ul><a href="https://wa.me/919000000000?text=e-Shram%20card%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+          <details class="svc" data-k="pm kisan किसान farmer"><summary><span class="ic">🌾</span><h3>पीएम किसान<small>PM Kisan – पंजीकरण / स्टेटस / e-KYC</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>आधार कार्ड</li><li>खतौनी / ज़मीन के कागज़</li><li>बैंक पासबुक</li></ul><a href="https://wa.me/919000000000?text=PM%20Kisan%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+        </div>
+
+        <div class="cat" data-cat>💡 बिल, बैंक और रोज़ के काम</div>
+        <div class="grid">
+          <details class="svc" data-k="bill बिजली electricity recharge मोबाइल"><summary><span class="ic">⚡</span><h3>बिल भुगतान और रिचार्ज<small>बिजली बिल, मोबाइल, DTH</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>बिजली का खाता संख्या / पुराना बिल</li><li>मोबाइल / DTH नंबर</li></ul><a href="https://wa.me/919000000000?text=Bill%20payment%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+          <details class="svc" data-k="bank paisa nikasi aeps बैंक money transfer"><summary><span class="ic">🏦</span><h3>बैंकिंग सेवाएँ<small>आधार से पैसा निकासी, पैसे भेजना, बैलेंस</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>आधार कार्ड (बैंक खाते से लिंक)</li><li>अंगूठा लगाकर सत्यापन</li></ul><a href="https://wa.me/919000000000?text=Banking%20seva%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+          <details class="svc" data-k="print फोटोकॉपी photocopy scan lamination photo"><summary><span class="ic">🖨️</span><h3>प्रिंट, फोटोकॉपी, स्कैन<small>लेमिनेशन, पासपोर्ट फोटो, कलर प्रिंट</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>कैसे भेजें:</p><ul><li>फ़ाइल WhatsApp पर भेज दें, आकर प्रिंट ले जाएँ</li><li>पासपोर्ट फोटो दुकान पर ही खिंचवाएँ</li></ul><a href="https://wa.me/919000000000?text=Print%20karwana%20hai" target="_blank" rel="noopener">💬 फ़ाइल WhatsApp करें</a></div></details>
+        </div>
+
+        <div class="cat" data-cat>🎓 छात्र और नौकरी फॉर्म</div>
+        <div class="grid">
+          <details class="svc" data-k="scholarship छात्रवृत्ति student"><summary><span class="ic">🎓</span><h3>छात्रवृत्ति फॉर्म<small>UP Scholarship – नया / नवीनीकरण</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>आधार कार्ड</li><li>पिछली मार्कशीट</li><li>फीस रसीद</li><li>आय और जाति प्रमाण पत्र</li><li>बैंक पासबुक (आधार से लिंक)</li><li>पासपोर्ट साइज़ फोटो</li></ul><a href="https://wa.me/919000000000?text=Scholarship%20form%20ke%20baare%20me%20poochna%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+          <details class="svc" data-k="job naukri form admission प्रवेश exam online form"><summary><span class="ic">📝</span><h3>ऑनलाइन फॉर्म<small>नौकरी, प्रवेश परीक्षा, एडमिशन फॉर्म</small></h3><span class="arrow">›</span></summary>
+            <div class="docs"><p>साथ लाएँ:</p><ul><li>10वीं / 12वीं / ग्रेजुएशन मार्कशीट</li><li>फोटो और हस्ताक्षर (स्कैन हम कर देंगे)</li><li>आधार कार्ड</li><li>अपना मोबाइल और ईमेल</li><li>जाति / निवास प्रमाण पत्र (अगर माँगा गया हो)</li></ul><a href="https://wa.me/919000000000?text=Online%20form%20bharwana%20hai" target="_blank" rel="noopener">💬 इस काम के बारे में पूछें</a></div></details>
+        </div>
+
+        <p class="hidden" id="none">कोई सेवा नहीं मिली। WhatsApp पर पूछ लें, हम बता देंगे।</p>
+        <p class="note">ℹ️ कागज़ों की यह सूची सामान्य जानकारी है। कुछ मामलों में और कागज़ लग सकते हैं — आने से पहले कॉल या WhatsApp करके पूछ लें। सरकारी फीस के अलावा सेवा शुल्क दुकान पर लिखा है।</p>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap students">
+        <h2>🎓 SDSN कॉलेज के छात्रों के लिए</h2>
+        <p class="sub">कॉलेज के पास ही — क्लास के बाद आइए, फॉर्म भरवाइए।</p>
+        <ul>
+          <li>📝 एडमिशन और परीक्षा फॉर्म</li>
+          <li>🎓 छात्रवृत्ति फॉर्म और स्टेटस</li>
+          <li>💼 सरकारी नौकरी के फॉर्म</li>
+          <li>🖨️ असाइनमेंट प्रिंट और स्पाइरल</li>
+          <li>📷 फोटो और हस्ताक्षर स्कैन</li>
+          <li>📄 आय / जाति / निवास प्रमाण पत्र</li>
+        </ul>
+        <a class="btn" href="https://wa.me/919000000000?text=Main%20SDSN%20college%20ka%20student%20hoon%2C%20form%20bharwana%20hai" target="_blank" rel="noopener">💬 फॉर्म के बारे में पूछें</a>
+      </div>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>काम कैसे होता है?</h2>
+        <p class="sub">3 आसान कदम</p>
+        <div class="steps">
+          <div class="step"><h3>WhatsApp पर पूछें</h3><p>बताइए क्या काम है। हम बता देंगे कौन से कागज़ लाने हैं।</p></div>
+          <div class="step"><h3>कागज़ लेकर आएँ</h3><p>सारे कागज़ एक बार में लाएँ, ताकि दोबारा चक्कर न लगे।</p></div>
+          <div class="step"><h3>काम पूरा, रसीद लें</h3><p>आवेदन होते ही रसीद और आवेदन नंबर मिलेगा। स्टेटस WhatsApp पर पूछ सकते हैं।</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section style="background:var(--cream)">
+      <div class="wrap">
+        <h2>हमें क्यों चुनें?</h2>
+        <p class="sub">मोहल्ले का भरोसेमंद सेवा केंद्र</p>
+        <div class="why">
+          <div>✅ सही जानकारी<span>पहले से बताते हैं कौन से कागज़ चाहिए।</span></div>
+          <div>🧾 पूरी रसीद<span>हर काम की रसीद और आवेदन नंबर।</span></div>
+          <div>🔒 कागज़ सुरक्षित<span>आपके कागज़ों की जानकारी किसी और को नहीं दी जाती।</span></div>
+          <div>🗣️ आसान भाषा<span>हिंदी में समझाकर काम करते हैं।</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="visit">
+      <div class="wrap visit">
+        <div class="card">
+          <h2>📍 पता और समय</h2>
+          <p><b>जन सेवा केंद्र</b><br>छोटा भरवारा, SDSN कॉलेज के पास,<br>चिनहट, लखनऊ, उत्तर प्रदेश</p>
+          <table id="hours">
+            <tr data-d="1"><td>सोमवार</td><td>सुबह 9 – रात 8</td></tr>
+            <tr data-d="2"><td>मंगलवार</td><td>सुबह 9 – रात 8</td></tr>
+            <tr data-d="3"><td>बुधवार</td><td>सुबह 9 – रात 8</td></tr>
+            <tr data-d="4"><td>गुरुवार</td><td>सुबह 9 – रात 8</td></tr>
+            <tr data-d="5"><td>शुक्रवार</td><td>सुबह 9 – रात 8</td></tr>
+            <tr data-d="6"><td>शनिवार</td><td>सुबह 9 – रात 8</td></tr>
+            <tr data-d="0"><td>रविवार</td><td>बंद</td></tr>
+          </table>
+          <div class="cta" style="margin-top:14px">
+            <a class="btn call" href="tel:+919000000000">📞 कॉल करें</a>
+            <a class="btn wa" href="https://wa.me/919000000000" target="_blank" rel="noopener">💬 WhatsApp</a>
+          </div>
+        </div>
+        <iframe title="नक्शा – छोटा भरवारा, लखनऊ" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Chhota%20Bharwara%2C%20Lucknow&z=15&output=embed"></iframe>
+      </div>
+    </section>
+
+    <section class="faq">
+      <div class="wrap">
+        <h2>अक्सर पूछे जाने वाले सवाल</h2>
+        <details><summary>प्रमाण पत्र बनने में कितना समय लगता है?</summary><p>आवेदन उसी दिन हो जाता है। प्रमाण पत्र सरकारी जाँच के बाद आमतौर पर कुछ दिनों से 2–3 हफ़्तों में आता है। स्टेटस हम WhatsApp पर बता देंगे।</p></details>
+        <details><summary>फीस कितनी लगती है?</summary><p>सरकारी फीस के साथ एक छोटा सेवा शुल्क लगता है। पूरी सूची दुकान पर लगी है, और आप WhatsApp पर भी पूछ सकते हैं। हर काम की रसीद मिलती है।</p></details>
+        <details><summary>क्या घर बैठे काम हो सकता है?</summary><p>कुछ काम जैसे बिल भुगतान, प्रिंट या फॉर्म की जानकारी WhatsApp पर हो सकती है। जहाँ अंगूठा या फोटो चाहिए, वहाँ दुकान पर आना होगा।</p></details>
+        <details><summary>आवेदन का स्टेटस कैसे पता करें?</summary><p>अपनी रसीद या आवेदन नंबर की फोटो WhatsApp पर भेजें, हम स्टेटस देखकर बता देंगे।</p></details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <b>जन सेवा केंद्र, छोटा भरवारा</b> · SDSN कॉलेज के पास, चिनहट, लखनऊ · 📞 +91 90000 00000
+      <p class="disclaimer">⚠️ यह एक निजी सेवा केंद्र है, सरकारी वेबसाइट नहीं। सरकारी सेवाओं के आवेदन संबंधित सरकारी पोर्टल पर किए जाते हैं।</p>
+      <p style="margin-top:10px">Website by <a href="https://kodivo.in/?ref=sample-jsk" style="color:#fbbf24;font-weight:700">Kodivo</a></p>
+    </div>
+  </footer>
+
+  <nav class="sticky" aria-label="जल्दी संपर्क">
+    <a class="c" href="tel:+919000000000"><span>📞</span>कॉल</a>
+    <a class="w" href="https://wa.me/919000000000" target="_blank" rel="noopener"><span>💬</span>WhatsApp</a>
+    <a class="m" href="https://www.google.com/maps/search/?api=1&query=Chhota+Bharwara+Lucknow" target="_blank" rel="noopener"><span>🧭</span>रास्ता</a>
+  </nav>
+
+  <script>
+    // Open / closed badge using India time. Example hours: Mon–Sat 9:00–20:00, Sunday closed.
+    (function () {
+      var now = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kolkata" }));
+      var d = now.getDay(), m = now.getHours() * 60 + now.getMinutes();
+      var open = d !== 0 && m >= 540 && m < 1200;
+      var el = document.getElementById("status"), t = document.getElementById("statusText");
+      t.textContent = open ? "अभी खुला है · रात 8 बजे तक" : (d === 6 && m >= 1200 ? "अभी बंद है · सोमवार सुबह 9 बजे खुलेगा" : d === 0 ? "आज बंद है · कल सुबह 9 बजे खुलेगा" : (m < 540 ? "अभी बंद है · आज सुबह 9 बजे खुलेगा" : "अभी बंद है · कल सुबह 9 बजे खुलेगा"));
+      if (!open) el.classList.add("closed");
+      var row = document.querySelector('#hours tr[data-d="' + d + '"]'); if (row) row.classList.add("today");
+    })();
+    // Service search
+    document.getElementById("q").addEventListener("input", function (e) {
+      var q = e.target.value.trim().toLowerCase(), any = false;
+      document.querySelectorAll(".grid").forEach(function (g) {
+        var shown = 0;
+        g.querySelectorAll(".svc").forEach(function (s) {
+          var hit = !q || (s.dataset.k + " " + s.textContent).toLowerCase().indexOf(q) > -1;
+          s.classList.toggle("hidden", !hit); if (hit) shown++;
+        });
+        g.classList.toggle("hidden", !shown);
+        g.previousElementSibling.classList.toggle("hidden", !shown);
+        if (shown) any = true;
+      });
+      document.getElementById("none").classList.toggle("hidden", any);
+    });
+  </script>
+</body>
+</html>
