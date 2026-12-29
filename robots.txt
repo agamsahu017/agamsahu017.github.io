@@ -1,16 +1,11 @@
 User-agent: *
 Allow: /
 Disallow: /team/
-Disallow: /dsa/
-Disallow: /system-design/
-Disallow: /ai/
-Disallow: /cs/
-Disallow: /frontend-interview/
-Disallow: /backend-interview/
-Disallow: /security/
-Disallow: /projects/
-Disallow: /developer-productivity.html
-Disallow: /guides.html
-Disallow: /ai-for-business.html
+
+# Personal learning pages (/dsa/, /system-design/, /ai/, /cs/, /frontend-interview/,
+# /backend-interview/, /security/, /projects/, guides.html, developer-productivity.html,
+# ai-for-business.html) are NOT blocked here on purpose: each page has
+# <meta name="robots" content="noindex, nofollow">, and Google can only see that tag
+# if it is allowed to crawl the page. Keep them out of sitemap.xml.
 
 Sitemap: https://kodivo.in/sitemap.xml
