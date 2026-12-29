@@ -293,8 +293,8 @@
     [`All courses are live online, so you can join from anywhere. Notes and recordings are shared. Workshops can be held on your campus in Lucknow and Delhi NCR.`,
      `सभी कोर्स लाइव ऑनलाइन होते हैं, इसलिए आप कहीं से भी जुड़ सकते हैं। नोट्स और रिकॉर्डिंग शेयर की जाती हैं। लखनऊ और दिल्ली NCR में वर्कशॉप आपके कैंपस में भी हो सकती है।`],
     [`I'm a beginner. Can I join?`, `मैं बिगिनर हूँ। क्या मैं जुड़ सकता/सकती हूँ?`],
-    [`If you know basic programming, yes. Message on WhatsApp and you'll get an honest answer on whether the batch is right for you.`,
-     `अगर आपको बेसिक प्रोग्रामिंग आती है, तो हाँ। WhatsApp पर मैसेज करें, आपको ईमानदारी से बताया जाएगा कि बैच आपके लिए सही है या नहीं।`],
+    [`For the <a href="ai-tools-course.html">AI tools course</a>, yes, no coding is needed. For Full Stack + AI training, you should know basic programming. Message on WhatsApp and you'll get an honest answer on whether the batch is right for you.`,
+     `<a href="ai-tools-course.html">AI टूल्स कोर्स</a> के लिए हाँ, कोडिंग की ज़रूरत नहीं। Full Stack + AI ट्रेनिंग के लिए बेसिक प्रोग्रामिंग आनी चाहिए। WhatsApp पर मैसेज करें, आपको ईमानदारी से बताया जाएगा कि बैच आपके लिए सही है या नहीं।`],
     [`How do I pay?`, `पेमेंट कैसे करूँ?`],
     [`UPI, before the session or batch starts.`, `UPI से, सेशन या बैच शुरू होने से पहले।`],
     [`© <span id="year"></span> Kodivo Academy · <a href="index.html">Kodivo</a> · <a href="privacy.html">Privacy</a>`,
@@ -342,9 +342,9 @@
     ["Winter training", "विंटर ट्रेनिंग"],
     ["AI for school students", "स्कूल स्टूडेंट्स के लिए AI"],
     ["Bonus: final-year project ideas and how to pick your winter training","बोनस: फ़ाइनल ईयर प्रोजेक्ट आइडिया और अपनी विंटर ट्रेनिंग कैसे चुनें"],
-    ["Winter batch from 15 Dec","विंटर बैच 15 दिसंबर से"],
+    ["New batch from 5 Jan","नया बैच 5 जनवरी से"],
     ["Winter &amp; Summer Training: Full Stack + AI","विंटर और समर ट्रेनिंग: Full Stack + AI"],
-    ["4–6 week live online training for B.Tech, BCA and MCA students, on evenings and weekends. Winter batch starts 15 December; summer batch runs in June–July. Build and deploy one real project. <a href=\"winter-training-lucknow.html\">Winter training details →</a>","B.Tech, BCA और MCA स्टूडेंट्स के लिए 4–6 हफ़्ते की लाइव ऑनलाइन ट्रेनिंग, शाम और वीकेंड पर। विंटर बैच 15 दिसंबर से शुरू; समर बैच जून–जुलाई में। एक असली प्रोजेक्ट बनाइए और डिप्लॉय कीजिए। <a href=\"winter-training-lucknow.html\">विंटर ट्रेनिंग की जानकारी →</a>"],
+    ["4–6 week live online training for B.Tech, BCA and MCA students, on evenings and weekends. New winter batch starts 5 January 2027; summer batch runs in June–July. Build and deploy one real project. <a href=\"winter-training-lucknow.html\">Winter training details →</a>","B.Tech, BCA और MCA स्टूडेंट्स के लिए 4–6 हफ़्ते की लाइव ऑनलाइन ट्रेनिंग, शाम और वीकेंड पर। नया विंटर बैच 5 जनवरी 2027 से शुरू; समर बैच जून–जुलाई में। एक असली प्रोजेक्ट बनाइए और डिप्लॉय कीजिए। <a href=\"winter-training-lucknow.html\">विंटर ट्रेनिंग की जानकारी →</a>"],
     ["<span class=\"launch\">🎉 Winter batch offer</span><s>₹5,999</s> <b>₹3,999</b> · per student","<span class=\"launch\">🎉 विंटर बैच ऑफ़र</span><s>₹5,999</s> <b>₹3,999</b> · प्रति स्टूडेंट"],
     ["Yes. Winter and summer training students get a completion certificate from Kodivo after they finish and present their project.","हाँ। विंटर और समर ट्रेनिंग स्टूडेंट्स को प्रोजेक्ट पूरा करके प्रेज़ेंट करने के बाद Kodivo से कम्प्लीशन सर्टिफ़िकेट मिलता है।"],
 
@@ -573,7 +573,7 @@
     ["Best free AI tools for study and work", "पढ़ाई और काम के लिए बेहतरीन फ़्री AI टूल्स"],
     ["Automate daily tasks: notes, emails, reports", "रोज़ के काम ऑटोमेट करें: नोट्स, ईमेल, रिपोर्ट"],
     ["Build a mini AI project, live", "लाइव एक छोटा AI प्रोजेक्ट बनाएँ"],
-    ["📅 <b>Sunday, 6 December · 1–2 PM IST</b> · Online on Google Meet. The joining link is shared on WhatsApp after you register.","📅 <b>रविवार, 6 दिसंबर · दोपहर 1–2 बजे</b> · Google Meet पर ऑनलाइन। रजिस्ट्रेशन के बाद जुड़ने का लिंक WhatsApp पर भेजा जाता है।"],
+    ["📅 <b>Next date shared on WhatsApp</b> · 1 hour, online on Google Meet. Register and we will send you the date and joining link.","📅 <b>अगली तारीख़ WhatsApp पर बताई जाएगी</b> · 1 घंटा, Google Meet पर ऑनलाइन। रजिस्टर करें, हम तारीख़ और जुड़ने का लिंक भेज देंगे।"],
   ]);
 
   const keyOf = (el) =>
