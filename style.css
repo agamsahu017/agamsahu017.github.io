@@ -461,3 +461,4 @@ details p { color: var(--muted); margin-top: 10px; }
 .demos-head { margin: 36px 0 0; }
 .demo-links a.mini { color: inherit; text-decoration: none; transition: border-color 0.2s; }
 .demo-links a.mini:hover { border-color: var(--primary); }
+@media (max-width: 420px) { .nav-inner .logo-sub { display: none; } .nav-actions { gap: 6px; } }
