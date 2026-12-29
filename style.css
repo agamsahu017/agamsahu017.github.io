@@ -378,6 +378,7 @@ details p { color: var(--muted); margin-top: 10px; }
 .guide h2 { font-size: 1.35rem; }
 .guide ol { padding-left: 20px; display: grid; gap: 6px; color: var(--muted); }
 .guide a { color: var(--primary); font-weight: 600; }
+.guide a.btn { color: #fff; }
 .guide .breadcrumb { margin-bottom: 14px; }
 .table-wrap { overflow-x: auto; margin: 14px 0; }
 .table-wrap table { width: 100%; border-collapse: collapse; font-size: .93rem; min-width: 460px; }
