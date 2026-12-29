@@ -110,8 +110,8 @@
 
     // ---------- index.html ----------
     ["Website & AI Chatbot Company in Lucknow & Delhi NCR | Kodivo","लखनऊ और दिल्ली NCR में वेबसाइट और AI चैटबॉट कंपनी | Kodivo"],
-    [`🎉 Flat 25% off on all services. <a href="#services">See services</a>`,
-     `🎉 सभी सर्विसेज़ पर सीधे 25% की छूट। <a href="#services">सर्विसेज़ देखें</a>`],
+    [`🎉 25% off all services · 🤖 <a href="ai-tools-course.html">AI tools course from 5 Jan</a> · ☀️ <a href="summer-training-lucknow.html">Summer training 2027: early bird till 31 Mar</a>`,
+     `🎉 सभी सेवाओं पर 25% छूट · 🤖 <a href="ai-tools-course-hindi.html">AI टूल्स कोर्स 5 जनवरी से</a> · ☀️ <a href="summer-training-lucknow.html">समर ट्रेनिंग 2027: अर्ली बर्ड 31 मार्च तक</a>`],
     [`🤖 AI-first software studio · Delhi NCR &amp; Lucknow`, `🤖 AI-first सॉफ्टवेयर स्टूडियो · दिल्ली NCR और लखनऊ`],
     [`We build <span class="grad">AI-powered software</span> that grows your business.`,
      `हम बनाते हैं <span class="grad">AI से चलने वाला सॉफ्टवेयर</span>, जो आपका बिज़नेस बढ़ाए।`],
