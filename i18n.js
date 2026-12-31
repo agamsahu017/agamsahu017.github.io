@@ -110,8 +110,8 @@
 
     // ---------- index.html ----------
     ["Website & AI Chatbot Company in Lucknow & Delhi NCR | Kodivo","लखनऊ और दिल्ली NCR में वेबसाइट और AI चैटबॉट कंपनी | Kodivo"],
-    [`🎉 25% off all services · 🤖 <a href="ai-tools-course.html">AI tools course from 5 Jan</a> · ☀️ <a href="summer-training-lucknow.html">Summer training 2027: early bird till 31 Mar</a>`,
-     `🎉 सभी सेवाओं पर 25% छूट · 🤖 <a href="ai-tools-course-hindi.html">AI टूल्स कोर्स 5 जनवरी से</a> · ☀️ <a href="summer-training-lucknow.html">समर ट्रेनिंग 2027: अर्ली बर्ड 31 मार्च तक</a>`],
+    [`🎉 New Year offer: 25% off all services · 🤖 <a href="ai-tools-course.html">AI tools course from 5 Jan</a> · ☀️ <a href="summer-training-lucknow.html">Summer training 2027: early bird till 31 Mar</a>`,
+     `🎉 नए साल का ऑफ़र: सभी सेवाओं पर 25% छूट · 🤖 <a href="ai-tools-course-hindi.html">AI टूल्स कोर्स 5 जनवरी से</a> · ☀️ <a href="summer-training-lucknow.html">समर ट्रेनिंग 2027: अर्ली बर्ड 31 मार्च तक</a>`],
     [`🤖 AI-first software studio · Delhi NCR &amp; Lucknow`, `🤖 AI-first सॉफ्टवेयर स्टूडियो · दिल्ली NCR और लखनऊ`],
     [`We build <span class="grad">AI-powered software</span> that grows your business.`,
      `हम बनाते हैं <span class="grad">AI से चलने वाला सॉफ्टवेयर</span>, जो आपका बिज़नेस बढ़ाए।`],
@@ -137,8 +137,8 @@
     [`Replies 24×7 in English &amp; Hindi`, `हिंदी और इंग्लिश में 24×7 जवाब`],
     [`Lead capture &amp; auto follow-ups`, `लीड कैप्चर और ऑटो फ़ॉलो-अप`],
     [`Appointment / payment reminders`, `अपॉइंटमेंट / पेमेंट रिमाइंडर`],
-    [`<span class="launch">🎉 25% off</span>Starting <s>₹15,999</s> <b>₹11,999</b>`,
-     `<span class="launch">🎉 25% छूट</span><s>₹15,999</s> <b>₹11,999</b> से शुरू`],
+    [`<span class="launch">🎉 New Year 25% off</span>Starting <s>₹15,999</s> <b>₹11,999</b>`,
+     `<span class="launch">🎉 नए साल पर 25% छूट</span><s>₹15,999</s> <b>₹11,999</b> से शुरू`],
     [`🤖 Try Live Demo`, `🤖 लाइव डेमो देखें`],
     [`AI-Powered Business Software`, `AI वाला बिज़नेस सॉफ्टवेयर`],
     [`CRM, ERP, coaching &amp; clinic management, billing, inventory and admin panels, with AI built in: smart reports, document reading and automation.`,
